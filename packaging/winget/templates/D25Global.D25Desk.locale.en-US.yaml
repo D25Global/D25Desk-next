@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: D25Global.D25Desk
+PackageVersion: '{{VERSION}}'
+PackageLocale: en-US
+Publisher: D25Global
+PublisherUrl: https://github.com/D25Global
+PublisherSupportUrl: https://github.com/D25Global/D25Desk/issues
+PackageName: D25Desk
+PackageUrl: https://github.com/D25Global/D25Desk
+License: MIT
+LicenseUrl: https://github.com/D25Global/D25Desk/blob/main/LICENSE
+ShortDescription: A macOS-style dock and menu bar for Windows 10 and 11.
+Description: D25Desk replaces the Windows taskbar with a customizable dock, window previews and animations, and an optional menu bar. Quitting or uninstalling restores the Windows taskbar.
+Moniker: d25desk
+Tags:
+  - dock
+  - taskbar
+  - macos
+  - launcher
+ReleaseNotesUrl: https://github.com/D25Global/D25Desk/releases/tag/v{{VERSION}}
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

@@ -1,8 +1,0 @@
-{
-  "name": "d25desk-next",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test"
-  }
-}
