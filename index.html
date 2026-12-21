@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101829">
+    <title>D25Desk — OZI companion prototype</title>
+    <link rel="stylesheet" href="./src/styles.css">
+  </head>
+  <body>
+    <main class="desktop" id="desktop" data-wallpaper="dusk">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">D25</span><strong>D25Desk</strong></div>
+        <div class="topbar-status"><span>OZI companion prototype</span><span class="status-dot"></span><span id="clock"></span></div>
+        <button class="settings-launch" id="settings-launch" type="button" aria-haspopup="dialog">Settings</button>
+      </header>
+
+      <section class="desktop-shortcuts" aria-label="Desktop shortcuts">
+        <button class="shortcut" type="button" data-app="Files">
+          <span class="shortcut-icon">EX</span><span>Files</span>
+        </button>
+        <button class="shortcut" type="button" data-app="Gallery">
+          <span class="shortcut-icon shortcut-gallery">◈</span><span>Gallery</span>
+        </button>
+      </section>
+
+      <section class="app-window" id="app-window" hidden aria-live="polite">
+        <div class="window-titlebar">
+          <strong id="window-title">Files</strong>
+          <button type="button" id="window-close" aria-label="Close window">×</button>
+        </div>
+        <div class="window-content">
+          <div class="window-preview-icon" id="window-icon">EX</div>
+          <div><h1 id="window-heading">Files</h1><p id="window-description">A preview of an open D25Desk window.</p></div>
+        </div>
+      </section>
+
+      <div class="dock-zone">
+        <nav class="dock" aria-label="Pinned applications">
+          <button type="button" class="dock-app" data-app="Files" aria-label="Open Files" title="Files"><span>EX</span></button>
+          <button type="button" class="dock-app" data-app="Browser" aria-label="Open Browser" title="Browser"><span>WEB</span></button>
+          <button type="button" class="dock-app" data-app="Gallery" aria-label="Open Gallery" title="Gallery"><span>IMG</span></button>
+          <span class="dock-separator" aria-hidden="true"></span>
+          <button type="button" class="dock-app" id="dock-settings" data-app="Settings" aria-label="Open Settings" title="Settings"><span>SET</span></button>
+        </nav>
+        <aside class="dock-preview" id="dock-preview" hidden aria-live="polite">
+          <div class="preview-thumbnail" id="preview-thumbnail"><span></span></div>
+          <strong id="preview-title">Files</strong>
+          <small>Window preview</small>
+        </aside>
+        <p class="dock-caption">Pinned apps · hover for a preview · select to open</p>
+      </div>
+
+      <button class="ozi" id="ozi" type="button" aria-label="OZI mascot" title="OZI">
+        <img id="ozi-image" src="./assets/ozi/ozi-idle.png" alt="OZI, smiling">
+        <span class="ozi-workout" aria-hidden="true"><i></i><b></b><i></i></span>
+      </button>
+
+      <dialog class="settings" id="settings-dialog" aria-labelledby="settings-title">
+        <form method="dialog" class="settings-header">
+          <div><p class="eyebrow">PERSONALIZE</p><h1 id="settings-title">D25Desk settings</h1></div>
+          <button class="close-button" value="close" aria-label="Close settings">×</button>
+        </form>
+        <div class="settings-content">
+          <section class="settings-section">
+            <h2>OZI companion</h2>
+            <label class="setting-row"><span><strong>Show OZI</strong><small>Keep your companion on the desktop dock.</small></span><input id="mascot-enabled" type="checkbox"></label>
+            <label class="setting-row"><span><strong>Always visible</strong><small>Show OZI between special moments.</small></span><input id="always-visible" type="checkbox"></label>
+            <label class="setting-row"><span><strong>Quiet mode</strong><small>Keep OZI still; pointer reactions remain available.</small></span><input id="quiet-mode" type="checkbox"></label>
+            <label class="setting-row"><span><strong>Reduce motion</strong><small>Respect system reduced-motion preferences too.</small></span><input id="reduce-motion" type="checkbox"></label>
+            <label class="setting-row"><span><strong>Fall asleep when idle</strong><small>OZI rests and wakes when you interact.</small></span><input id="sleep-enabled" type="checkbox"></label>
+            <label class="setting-row range-row" for="sleep-minutes"><span><strong>Idle time</strong><small><span id="sleep-value">5</span> minutes before sleeping</small></span><input id="sleep-minutes" type="range" min="5" max="60" step="1"></label>
+            <label class="setting-row select-row" for="ozi-size"><span><strong>Companion size</strong><small>Choose OZI's scale.</small></span><select id="ozi-size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+            <label class="setting-row select-row" for="reaction-level"><span><strong>Reactions</strong><small>Low disables pointer reactions; normal and high follow the current OZI behavior.</small></span><select id="reaction-level"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
+            <div class="setting-actions">
+              <button class="secondary-button" id="sleep-now" type="button">Let OZI rest now</button>
+              <button class="secondary-button" id="wake-ozi" type="button">Wake OZI</button>
+            </div>
+          </section>
+          <section class="settings-section wallpaper-section">
+            <h2>Wallpaper</h2>
+            <p class="section-hint">Pick a built-in color theme for this prototype.</p>
+            <div class="wallpaper-options" role="group" aria-label="Wallpaper">
+              <button type="button" class="wallpaper-choice dusk" data-wallpaper="dusk" aria-label="Dusk wallpaper"></button>
+              <button type="button" class="wallpaper-choice aurora" data-wallpaper="aurora" aria-label="Aurora wallpaper"></button>
+              <button type="button" class="wallpaper-choice ocean" data-wallpaper="ocean" aria-label="Ocean wallpaper"></button>
+            </div>
+          </section>
+          <p class="settings-note" id="settings-note" role="status"></p>
+        </div>
+      </dialog>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
