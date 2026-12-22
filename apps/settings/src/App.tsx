@@ -735,7 +735,7 @@ export function App() {
                     label={t.mascotCharacter}
                     hideLabel
                     columns={4}
-                    value={config.mascotCharacter ?? "santa"}
+                    value={config.mascotCharacter ?? "custom"}
                     options={[
                       { value: "santa", label: t.mascotSanta, preview: <MascotPreview character="santa" enabled={animations && config.mascot} /> },
                       { value: "crab", label: t.mascotCrab, preview: <MascotPreview character="crab" enabled={animations && config.mascot} /> },

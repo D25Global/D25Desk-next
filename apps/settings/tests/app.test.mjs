@@ -915,7 +915,7 @@ test("reset selects the new intelligent default without changing pinned apps", a
   } finally { unmount(); }
 });
 
-test("Santa is the default mascot, all saved choices stay available, and the picker follows visibility", async () => {
+test("OZI is the default mascot, all saved choices stay available, and the picker follows visibility", async () => {
   const picker = (view) => [...elements(view.body())].find((node) =>
     node.props.label === texts.en.mascotCharacter && "value" in node.props);
   const off = fixture("dock", { mascot: false, mascotCharacter: undefined });
@@ -930,8 +930,12 @@ test("Santa is the default mascot, all saved choices stay available, and the pic
   const unmount = await view.mount();
   try {
     assert.equal(picker(view).props.columns, 4);
-    assert.equal(picker(view).props.value, "santa");
+    assert.equal(picker(view).props.value, "custom");
     assert.deepEqual(picker(view).props.options.map((option) => option.value), ["santa", "crab", "cat", "fox", "capybara", "mochi", "girl", "custom"]);
+    assert.equal(
+      picker(view).props.options.find((option) => option.value === "custom").label,
+      "OZI",
+    );
     // The break reminder is off unless chosen.
     const reminder = [...elements(view.body())].find((node) =>
       node.props.label === texts.en.mascotBreak && "checked" in node.props);

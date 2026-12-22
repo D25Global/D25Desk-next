@@ -204,9 +204,9 @@ fn the_menu_bar_stays_visible_unless_another_mode_is_chosen() -> Result<(), serd
 }
 
 #[test]
-fn santa_is_enabled_by_default_without_replacing_saved_mascot_choices()
+fn ozi_is_enabled_by_default_without_replacing_saved_mascot_choices()
 -> Result<(), serde_json::Error> {
-    assert_eq!(Config::default().mascot_character, MascotCharacter::Santa);
+    assert_eq!(Config::default().mascot_character, MascotCharacter::Custom);
     assert!(Config::default().mascot);
     assert!(!Config::default().mascot_break_reminder);
     assert!(!Config::default().mascot_quiet);
@@ -223,7 +223,7 @@ fn santa_is_enabled_by_default_without_replacing_saved_mascot_choices()
     let santa: Config = serde_json::from_str(r#"{"mascotCharacter":"santa"}"#)?;
     assert_eq!(santa.mascot_character, MascotCharacter::Santa);
     let older: Config = serde_json::from_str("{}")?;
-    assert_eq!(older.mascot_character, MascotCharacter::Santa);
+    assert_eq!(older.mascot_character, MascotCharacter::Custom);
     assert!(older.mascot_always_visible);
     let quiet: Config = serde_json::from_str(r#"{"mascotAlwaysVisible":false}"#)?;
     assert!(!quiet.mascot_always_visible);

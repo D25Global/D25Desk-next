@@ -27,6 +27,19 @@ installer has verified production Authenticode signatures or is unsigned.
 Publishing an unsigned draft requires the extra confirmation phrase
 `publish unsigned` in `scripts/New-Release.ps1 -Publish`.
 
+## Installer builds after code pushes
+
+After a push to `main` passes CI, the `CI` workflow builds the Windows
+installer and uploads it as a downloadable Actions artifact named
+`D25Desk-<version>-<commit>`. Download it from the successful workflow run's
+**Artifacts** section. The artifact includes both the versioned installer and
+`D25Desk-Setup.exe`, and is retained for 90 days.
+
+These per-push artifacts are unsigned test builds and are not GitHub Releases.
+For official, versioned downloads, continue to use the tag-based release
+process above; it retains the existing signing and manual unsigned-publish
+checks. This workflow builds only—it does not push or modify source code.
+
 ## Repository configuration
 
 | Name | Kind | Purpose |

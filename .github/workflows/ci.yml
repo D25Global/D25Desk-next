@@ -61,3 +61,60 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+
+  installer-artifact:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+      CARGO_PROFILE_RELEASE_STRIP: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/settings/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install settings dependencies
+        working-directory: apps/settings
+        run: pnpm install --frozen-lockfile
+
+      - name: Build installer artifact
+        shell: pwsh
+        run: |
+          ./scripts/build-installer.ps1
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+
+          $metadata = cargo metadata --format-version 1 --no-deps | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Could not read the workspace version' }
+          $version = $metadata.packages |
+            Where-Object name -eq 'd25desk' |
+            Select-Object -ExpandProperty version
+          if (-not $version) { throw 'Cargo metadata has no d25desk package' }
+
+          $installerName = "D25Desk_${version}_x64-setup.exe"
+          $installerPath = Join-Path 'target/release/bundle/nsis' $installerName
+          if (-not (Test-Path -LiteralPath $installerPath)) {
+            throw "Build did not produce $installerPath"
+          }
+
+          New-Item -ItemType Directory -Force upload | Out-Null
+          Copy-Item -LiteralPath $installerPath -Destination "upload/$installerName"
+          Copy-Item -LiteralPath $installerPath -Destination 'upload/D25Desk-Setup.exe'
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Upload downloadable installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: D25Desk-${{ env.VERSION }}-${{ github.sha }}
+          path: upload/*
+          if-no-files-found: error
+          retention-days: 90

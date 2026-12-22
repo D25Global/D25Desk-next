@@ -640,7 +640,7 @@ impl Default for Config {
             separate_pinned: true,
             bounce_on_open: true,
             mascot: true,
-            mascot_character: MascotCharacter::Santa,
+            mascot_character: MascotCharacter::Custom,
             mascot_always_visible: true,
             mascot_quiet: false,
             mascot_size: MascotSize::Medium,

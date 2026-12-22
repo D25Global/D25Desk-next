@@ -125,11 +125,11 @@ pub enum MascotCharacter {
     Capybara,
     Mochi,
     Girl,
-    /// One custom character made from D25Desk's supplied mascot poses.
+    /// OZI, the default D25Desk character made from the supplied mascot poses.
+    #[default]
     Custom,
     /// Santa. Also what an unknown value from a newer version reads
     /// as (serde needs the fallback variant last).
-    #[default]
     #[serde(other)]
     Santa,
 }
