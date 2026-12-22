@@ -25,7 +25,7 @@ friendly personalized OZI mascot.
 
 <div align="center">
 
-<img src="apps/dock/assets/mascot-custom/44c5b3-5-new_version.png" alt="OZI, the D25Desk mascot" width="260">
+<!-- <img src="apps/dock/assets/mascot-custom/44c5b3-5-new_version.png" alt="OZI, the D25Desk mascot" width="260"> -->
 
 </div>
 
@@ -34,7 +34,9 @@ moments and celebrations, helping the workspace feel more personal.
 
 <div align="center">
 
-<img src="muelle/public/og-image.png" alt="D25Desk desktop dock preview" width="100%">
+<!-- <img src="muelle/public/og-image.png" alt="D25Desk desktop dock preview" width="100%"> -->
+<img width="1920" height="1080" alt="{46E7A76D-BA1D-423B-911B-C924D008CE26}" src="https://github.com/user-attachments/assets/40e67bc9-6050-447d-993c-c0a9cae4071b" />
+
 
 </div>
 
