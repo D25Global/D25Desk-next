@@ -319,9 +319,6 @@ jobs:
         if: env.SIGNING_MODE != 'Test'
         shell: pwsh
         run: |
-          if ($env:SIGNING_MODE -eq 'Unsigned') {
-            throw 'Unsigned tag releases are blocked. Configure production SignPath signing before creating a public release.'
-          }
           $nsis = 'target/release/bundle/nsis'
           $setup = "D25Desk_${env:VERSION}_x64-setup.exe"
           New-Item -ItemType Directory -Force upload | Out-Null
@@ -341,7 +338,7 @@ jobs:
           $signingStatus = if ($env:SIGNING_MODE -eq 'Production') {
             '**Code signing:** Production Authenticode signatures verified.'
           } else {
-            '**Code signing:** UNSIGNED; do not publish for general users.'
+            '**Code signing:** UNSIGNED; Windows may show a SmartScreen warning.'
           }
           Set-Content -Encoding utf8NoBOM notes.md -Value $signingStatus
           Add-Content -Encoding utf8NoBOM notes.md -Value ''

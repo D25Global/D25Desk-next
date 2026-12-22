@@ -118,8 +118,10 @@ function Assert-DraftReleaseReady {
     if ($disabledUpdateAssets.Count -gt 0) {
         throw "Automatic updates are disabled; draft release $($Release.tagName) must not include updater assets."
     }
-    if ([string]$Release.body -notmatch '(?m)^\*\*Code signing:\*\* Production Authenticode signatures verified\.$') {
-        throw "Draft release $($Release.tagName) does not have verified production Authenticode signatures; it must not be published."
+    $productionSigned = [string]$Release.body -match '(?m)^\*\*Code signing:\*\* Production Authenticode signatures verified\.$'
+    $unsignedDisclosed = [string]$Release.body -match '(?m)^\*\*Code signing:\*\* UNSIGNED; Windows may show a SmartScreen warning\.$'
+    if (-not $productionSigned -and -not $unsignedDisclosed) {
+        throw "Draft release $($Release.tagName) must clearly disclose its verified production signature or unsigned status."
     }
 }
 
@@ -196,15 +198,20 @@ function Publish-DraftRelease {
             Write-Host ("    - {0} ({1} MB)" -f $asset.name, $mb)
         }
         Write-Host ""
+        $confirmation = 'publish'
+        if ($unsignedDisclosed) {
+            Write-Host "WARNING: This installer is unsigned. Windows may show a SmartScreen warning; users must verify they downloaded it from D25Global/D25Desk-next." -ForegroundColor Red
+            $confirmation = 'publish unsigned'
+        }
         Write-Host "Publishing makes this release live on the website and enables WinGet PR automation." -ForegroundColor Yellow
 
         if ($PreviewOnly) {
-            Write-Host "[DryRun] Would run: gh release edit $tag --draft=false" -ForegroundColor Green
+            Write-Host "[DryRun] Would require typing '$confirmation', then run: gh release edit $tag --draft=false" -ForegroundColor Green
             return
         }
 
-        $confirm = Read-Host "Type 'publish' to approve and publish $tag"
-        if ($confirm -cne 'publish') {
+        $confirm = Read-Host "Type '$confirmation' to approve and publish $tag"
+        if ($confirm -cne $confirmation) {
             Write-Host "Cancelled. Release $tag remains a draft." -ForegroundColor Yellow
             return
         }

@@ -15,16 +15,17 @@ anything is built:
 
 | Trigger | Condition | Mode | Result |
 |---|---|---|---|
-| Tag push `vX.Y.Z` | SignPath is not configured | **Unsigned** | Builds an unsigned draft for review only. Do not publish it for general users. Releases contain manual-download assets only. |
+| Tag push `vX.Y.Z` | SignPath is not configured | **Unsigned** | Builds a draft with an unsigned installer for manual download. The release clearly warns that Windows may show a SmartScreen warning. |
 | Tag push `vX.Y.Z` | SignPath is configured | **Production** | Uses the `release-signing` policy. The certificate thumbprint must match `SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT`. |
 | Actions > Release > *Run workflow* | SignPath is configured | **Test** | Uses the `test-signing` policy. This is an isolated build: it never creates a GitHub release. |
 
 The tag must match the workspace version in `Cargo.toml`, or the workflow
 stops.
 
-Publishing a draft requires the release notes to confirm that production
-Authenticode signatures were verified. Unsigned drafts are blocked by
-`scripts/New-Release.ps1 -Publish`.
+Publishing a draft requires the release notes to clearly disclose whether the
+installer has verified production Authenticode signatures or is unsigned.
+Publishing an unsigned draft requires the extra confirmation phrase
+`publish unsigned` in `scripts/New-Release.ps1 -Publish`.
 
 ## Repository configuration
 
@@ -53,9 +54,11 @@ are kept as a separate 90-day artifact and are never published.
 
 Automatic update checks and installation are disabled. Releases contain the
 installer, stable download name and SBOM; users install updates manually by
-downloading and running a new installer. Do not add an updater feed or
-signature until updater support and its signing configuration are deliberately
-reintroduced.
+downloading and running a new installer. Until production code signing is
+configured, the installer is unsigned and Windows may show a SmartScreen
+warning. Users should download it only from the official D25Global release.
+Do not add an updater feed or signature until updater support and its signing
+configuration are deliberately reintroduced.
 
 The artifact configurations in `.signpath/` are copies. To change them, go to
 SignPath > Project > Artifact configurations > Edit, using the same slug.

@@ -103,6 +103,7 @@ anyhow = "1"
         [pscustomobject]@{ name = $_; size = 1024 }
     }
     $productionSigningStatus = '**Code signing:** Production Authenticode signatures verified.'
+    $unsignedSigningStatus = '**Code signing:** UNSIGNED; Windows may show a SmartScreen warning.'
     Assert-DraftReleaseReady -Release ([pscustomobject]@{
         isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
         body = $productionSigningStatus; assets = $requiredAssets
@@ -117,12 +118,16 @@ anyhow = "1"
             body = $productionSigningStatus; assets = $requiredAssets
         }) -ReleaseVersion '0.1.35'
     } '*already published*'
-    Assert-Rejected 'rejects unsigned release' {
+    Assert-DraftReleaseReady -Release ([pscustomobject]@{
+        isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
+        body = $unsignedSigningStatus; assets = $requiredAssets
+    }) -ReleaseVersion '0.1.35'
+    Assert-Rejected 'rejects unsigned release without disclosure' {
         Assert-DraftReleaseReady -Release ([pscustomobject]@{
             isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
-            body = '**Code signing:** UNSIGNED; do not publish for general users.'; assets = $requiredAssets
+            body = '**Code signing:** UNSIGNED'; assets = $requiredAssets
         }) -ReleaseVersion '0.1.35'
-    } '*verified production Authenticode signatures*'
+    } '*clearly disclose*'
     Assert-Rejected 'rejects disabled updater assets' {
         Assert-DraftReleaseReady -Release ([pscustomobject]@{
             isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
@@ -135,7 +140,7 @@ anyhow = "1"
             body = $productionSigningStatus; assets = @($requiredAssets[0..1])
         }) -ReleaseVersion '0.1.35'
     } '*missing required assets*'
-    Write-Host 'PASS: draft verification requires installer/SBOM assets, rejects updater assets and requires verified production signing'
+    Write-Host 'PASS: draft verification requires installer/SBOM assets, rejects updater assets and requires clear signing disclosure'
 
     # End-to-end -DryRun check in an isolated git repository.
     $repo = Join-Path $root 'repo'
