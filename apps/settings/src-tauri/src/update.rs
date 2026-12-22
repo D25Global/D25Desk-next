@@ -155,9 +155,9 @@ mod tests {
 
     #[test]
     fn compares_release_tags_as_semantic_versions() {
-        assert!(is_newer_release("0.1.44", "v0.1.45").unwrap());
-        assert!(!is_newer_release("0.1.45", "v0.1.45").unwrap());
-        assert!(!is_newer_release("0.1.46", "v0.1.45").unwrap());
+        assert_eq!(is_newer_release("0.1.44", "v0.1.45"), Ok(true));
+        assert_eq!(is_newer_release("0.1.45", "v0.1.45"), Ok(false));
+        assert_eq!(is_newer_release("0.1.46", "v0.1.45"), Ok(false));
     }
 
     #[test]
@@ -180,10 +180,13 @@ mod tests {
             Language::Ko,
             Language::Fa,
         ] {
-            let (title, message) = prompt_texts(language, "v0.1.45").unwrap();
-            assert!(!title.is_empty());
-            assert!(message.contains("v0.1.45"));
-            assert!(!message.contains("{version}"));
+            let prompt = prompt_texts(language, "v0.1.45")
+                .map(|(title, message)| {
+                    !title.is_empty()
+                        && message.contains("v0.1.45")
+                        && !message.contains("{version}")
+                });
+            assert_eq!(prompt, Ok(true));
         }
     }
 }
