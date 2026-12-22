@@ -10,6 +10,12 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+### Español
+
+## [0.1.45]
+
+### English
+
 - Persian is now available in Settings, the Dock, search and weather, with
   right-to-left layout like Arabic, and the README has a Persian edition
   (README.fa.md).
@@ -18,6 +24,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   straight from Explorer is adopted, the tooltip is re-checked a few
   times while it settles, and if moving it is refused it is hidden
   instead of covering the icon (follow-up to #258).
+
+- patch #3 (commit `94e8317b80b2`).
 
 ### Español
 
@@ -31,6 +39,7 @@ copia la sección de la versión que se publica a la release de GitHub.
   movimiento es rechazado, se oculta en lugar de cubrir el icono
   (continuación de #258).
 
+- Compilación automática del commit `94e8317b80b2`: patch #3.
 ## [0.1.44]
 
 ### English
