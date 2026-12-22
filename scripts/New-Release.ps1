@@ -294,7 +294,7 @@ function Start-Release {
         Write-Host "Updated Cargo.toml to $ReleaseVersion" -ForegroundColor Cyan
     }
     Write-Host 'Refreshing Cargo.lock...' -ForegroundColor Cyan
-    Invoke-Checked -FilePath 'cargo' -Arguments @('update', '--workspace', '--offline') -WorkingDirectory $Root
+    Invoke-Checked -FilePath 'cargo' -Arguments @('update', '--workspace') -WorkingDirectory $Root
 
     $metaRaw = (Invoke-Capture -FilePath 'cargo' -Arguments @('metadata', '--manifest-path', $cargoToml, '--format-version', '1', '--no-deps')).Output -join "`n"
     $meta = $metaRaw | ConvertFrom-Json
