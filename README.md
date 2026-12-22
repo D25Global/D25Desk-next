@@ -35,7 +35,9 @@ moments and celebrations, helping the workspace feel more personal.
 <div align="center">
 
 <!-- <img src="muelle/public/og-image.png" alt="D25Desk desktop dock preview" width="100%"> -->
-<img width="1920" height="1080" alt="{46E7A76D-BA1D-423B-911B-C924D008CE26}" src="https://github.com/user-attachments/assets/40e67bc9-6050-447d-993c-c0a9cae4071b" />
+<!-- <img width="1920" height="1080" alt="{46E7A76D-BA1D-423B-911B-C924D008CE26}" src="https://github.com/user-attachments/assets/40e67bc9-6050-447d-993c-c0a9cae4071b" /> -->
+<img width="1920" height="1080" alt="{B262BA31-9AA4-424E-A9DA-CEAB570B2192}" src="https://github.com/user-attachments/assets/3a983f20-9ebe-4d11-b933-3cfa93306d5f" />
+
 
 
 </div>
