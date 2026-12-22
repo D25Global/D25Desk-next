@@ -304,6 +304,7 @@
   "groupMinimize": "Al minimizar",
   "zoom": "Ampliar",
   "updatesNow": "Esta versión",
+  "updatesDisabled": "Las actualizaciones automáticas están desactivadas. Descarga e instala las versiones manualmente.",
   "shortcutsFolder": "Carpeta de accesos directos",
   "shortcutsFolderHint": "Abre el contenido de una carpeta desde el Dock.",
   "shortcutsFolderChoose": "Elegir…",

@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $modeScript = Join-Path $PSScriptRoot 'Get-ReleaseSigningMode.ps1'
 $verifyScript = Join-Path $PSScriptRoot 'Assert-Authenticode.ps1'
-$root = Join-Path ([IO.Path]::GetTempPath()) "muelle-signing-test-$([guid]::NewGuid())"
+$root = Join-Path ([IO.Path]::GetTempPath()) "d25desk-signing-test-$([guid]::NewGuid())"
 $testPin = '3A93532146A10D3B1FA8DEAF4192AD4A232FFCAC'
 $prodPin = '1111111111111111111111111111111111111111'
 $savedActions = $env:GITHUB_ACTIONS
@@ -38,7 +38,7 @@ try {
         $null = [Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors)
         if ($errors) { throw ($errors | Out-String) }
     }
-    $common = @{ Version = '0.1.17'; RefName = 'v0.1.17'; Organization = 'configured'; Project = 'Muelle'; TokenPresent = $true }
+    $common = @{ Version = '0.1.17'; RefName = 'v0.1.17'; Organization = 'configured'; Project = 'D25Desk'; TokenPresent = $true }
     $lane = & $modeScript -EventName workflow_dispatch @common -Policy release-signing
     if ($lane.Mode -ne 'Test' -or $lane.Policy -ne 'test-signing') { throw 'Manual runs must always be tests.' }
     Write-Host 'PASS: manual run uses only test-signing, even with production configured'
@@ -84,10 +84,14 @@ try {
             throw "$name must exclude the test lane."
         }
     }
-    if ($workflow -notmatch "- name: Sign the final production installer for the updater\r?\n        if: env.SIGNING_MODE == 'Production'") {
-        throw 'Test lane must never generate an updater signature.'
+    if ($workflow -match 'TAURI_SIGNING_PRIVATE_KEY|tauri signer sign|upload/latest\.json') {
+        throw 'Automatic updater signing and metadata must remain disabled.'
     }
-    Write-Host 'PASS: tests cannot prepare release files, updater signatures or draft releases'
+    $bundleConfig = Get-Content (Join-Path $PSScriptRoot '../apps/settings/src-tauri/tauri.bundle.conf.json') -Raw | ConvertFrom-Json
+    if ($bundleConfig.bundle.createUpdaterArtifacts -ne $false) {
+        throw 'Tauri updater artifacts must remain disabled.'
+    }
+    Write-Host 'PASS: tests cannot prepare public releases or updater artifacts'
     # A native verification call can wait on Windows UI or certificate services.
     # Bound every step containing one, independently of SignPath approval waits.
     foreach ($entry in @(
@@ -111,14 +115,14 @@ try {
         $parameter = $xml.SelectSingleNode('/s:artifact-configuration/s:parameters/s:parameter[@name="version"]', $ns)
         if (-not $parameter -or $parameter.required -cne 'true') { throw "$slug must require the version parameter." }
         foreach ($pe in $xml.SelectNodes('//s:pe-file', $ns)) {
-            if ($pe.GetAttribute('product-name') -cne 'Muelle' -or $pe.GetAttribute('product-version') -cne '${version}') {
-                throw "$slug must constrain every executable to Muelle and the shared version."
+            if ($pe.GetAttribute('product-name') -cne 'D25Desk' -or $pe.GetAttribute('product-version') -cne '${version}') {
+                throw "$slug must constrain every executable to D25Desk and the shared version."
             }
         }
     }
     if ([regex]::Matches($workflow, 'version: \$\{\{ toJSON\(env.VERSION\) \}\}').Count -ne 2) { throw 'Both signing requests must pass the computed version.' }
     Write-Host 'PASS: both artifact configurations enforce the same required version sent by the workflow'
-    $state.metaName = 'Muelle'; $state.metaVersion = '0.1.27'
+    $state.metaName = 'D25Desk'; $state.metaVersion = '0.1.27'
     function Get-Item {
         param($LiteralPath)
         [pscustomobject]@{ Name = [IO.Path]::GetFileName($LiteralPath); VersionInfo = [pscustomobject]@{ ProductName = $state.metaName; ProductVersion = $state.metaVersion } }

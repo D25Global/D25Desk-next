@@ -12,7 +12,7 @@
     <pe-file path="D25Desk.exe" product-name="D25Desk" product-version="${version}">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="muelle-settings.exe" product-name="D25Desk" product-version="${version}">
+    <pe-file path="d25desk-settings.exe" product-name="D25Desk" product-version="${version}">
       <authenticode-sign />
     </pe-file>
   </zip-file>

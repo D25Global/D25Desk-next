@@ -207,7 +207,7 @@ impl App {
                 if self.companion.on_bar {
                     self.companion.on_bar = false;
                     self.companion.entrance = Entrance::Arrive;
-                    muelle_shell::log::line(&format!("mascota en la barra superior: {error:#}"));
+                    d25desk_shell::log::line(&format!("mascota en la barra superior: {error:#}"));
                     return self.sync_companion();
                 }
                 self.companion_failed(&error);
@@ -357,7 +357,7 @@ impl App {
         self.suspend_companion();
         // Never retry a broken graphics/window resource on each render frame.
         self.companion.retry_after = Some(Instant::now() + Duration::from_secs(60));
-        muelle_shell::log::line(&format!("mascota permanente: {error:#}"));
+        d25desk_shell::log::line(&format!("mascota permanente: {error:#}"));
     }
 
     pub(super) fn companion_tick(&mut self) -> anyhow::Result<()> {
@@ -415,7 +415,7 @@ impl App {
     }
 
     fn poke_companion(&mut self, poke: Poke) {
-        if self.config.mascot_reaction_level == muelle_config::MascotReactionLevel::Low {
+        if self.config.mascot_reaction_level == d25desk_config::MascotReactionLevel::Low {
             return;
         }
         if self.companion.paused_at.is_some() || self.switching {
@@ -524,8 +524,8 @@ impl App {
 
     fn companion_motion(&self) -> bool {
         !self.config.mascot_quiet
-            && muelle_shell::system::animations_enabled()
-            && !muelle_shell::system::energy_saver_on()
+            && d25desk_shell::system::animations_enabled()
+            && !d25desk_shell::system::energy_saver_on()
     }
 }
 

@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 
 $releaseScript = Join-Path $PSScriptRoot 'New-Release.ps1'
-$root = Join-Path ([IO.Path]::GetTempPath()) "muelle-release-script-test-$([guid]::NewGuid())"
+$root = Join-Path ([IO.Path]::GetTempPath()) "d25desk-release-script-test-$([guid]::NewGuid())"
 
 function Assert-Rejected([string]$Name, [scriptblock]$Action, [string]$Message) {
     try { & $Action | Out-Null }
@@ -107,14 +107,10 @@ anyhow = "1"
         isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
         body = $productionSigningStatus; assets = $requiredAssets
     }) -ReleaseVersion '0.1.35'
-    $updaterAssets = @($requiredAssets) + @(
+    $disabledUpdateAssets = @($requiredAssets) + @(
         [pscustomobject]@{ name = 'D25Desk_0.1.35_x64-setup.exe.sig'; size = 64 }
         [pscustomobject]@{ name = 'latest.json'; size = 128 }
     )
-    Assert-DraftReleaseReady -Release ([pscustomobject]@{
-        isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
-        body = $productionSigningStatus; assets = $updaterAssets
-    }) -ReleaseVersion '0.1.35'
     Assert-Rejected 'rejects already published release' {
         Assert-DraftReleaseReady -Release ([pscustomobject]@{
             isDraft = $false; tagName = 'v0.1.35'; url = 'https://example.invalid/pub'
@@ -127,20 +123,19 @@ anyhow = "1"
             body = '**Code signing:** UNSIGNED; do not publish for general users.'; assets = $requiredAssets
         }) -ReleaseVersion '0.1.35'
     } '*verified production Authenticode signatures*'
-    Assert-Rejected 'rejects incomplete updater asset pair' {
+    Assert-Rejected 'rejects disabled updater assets' {
         Assert-DraftReleaseReady -Release ([pscustomobject]@{
             isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
-            body = $productionSigningStatus
-            assets = @($requiredAssets) + @([pscustomobject]@{ name = 'latest.json'; size = 128 })
+            body = $productionSigningStatus; assets = $disabledUpdateAssets
         }) -ReleaseVersion '0.1.35'
-    } '*both updater assets or neither*'
+    } '*Automatic updates are disabled*'
     Assert-Rejected 'rejects incomplete draft assets' {
         Assert-DraftReleaseReady -Release ([pscustomobject]@{
             isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
             body = $productionSigningStatus; assets = @($requiredAssets[0..1])
         }) -ReleaseVersion '0.1.35'
     } '*missing required assets*'
-    Write-Host 'PASS: draft verification requires installer/SBOM assets, paired updater assets and verified production signing'
+    Write-Host 'PASS: draft verification requires installer/SBOM assets, rejects updater assets and requires verified production signing'
 
     # End-to-end -DryRun check in an isolated git repository.
     $repo = Join-Path $root 'repo'

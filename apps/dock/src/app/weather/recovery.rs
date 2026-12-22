@@ -21,7 +21,7 @@ impl App {
             .is_none()
             .then(|| Instant::now() + Duration::from_secs(300));
         if first_failure && self.weather.network.is_none() {
-            muelle_shell::log::line(
+            d25desk_shell::log::line(
                 "clima: suscripción de red no disponible; reintento visible en 5 min",
             );
         }
@@ -84,22 +84,22 @@ mod tests {
         }
         let unique = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let folder = std::env::temp_dir().join(format!(
-            "muelle-disable-weather-{}-{unique}",
+            "d25desk-disable-weather-{}-{unique}",
             std::process::id()
         ));
         std::fs::create_dir(&folder)?;
         let folder = Folder(folder);
         let path = folder.0.join("config.json");
-        let mut saved = muelle_config::Config {
+        let mut saved = d25desk_config::Config {
             weather: true,
             icon_size: 64,
-            language: muelle_config::Language::Fr,
+            language: d25desk_config::Language::Fr,
             ..Default::default()
         };
-        muelle_config::save(&path, &saved)?;
+        d25desk_config::save(&path, &saved)?;
         super::super::disable_weather(&path)?;
-        let loaded =
-            muelle_config::load(&path)?.ok_or_else(|| anyhow::anyhow!("missing saved settings"))?;
+        let loaded = d25desk_config::load(&path)?
+            .ok_or_else(|| anyhow::anyhow!("missing saved settings"))?;
         saved.weather = false;
         assert_eq!(serde_json::to_value(loaded)?, serde_json::to_value(saved)?);
         Ok(())
@@ -114,7 +114,7 @@ mod tests {
             scene::Theme,
             weather::{Key, Model, Placement},
         };
-        use muelle_core::frame::DockEdge;
+        use d25desk_core::frame::DockEdge;
         use windows::Win32::{
             Foundation::RECT,
             UI::{
@@ -154,7 +154,7 @@ mod tests {
                 look,
                 scale: 1.0,
                 revision: 0,
-                language: muelle_config::Language::Es,
+                language: d25desk_config::Language::Es,
                 temperature_unit: Default::default(),
                 style: Default::default(),
             },

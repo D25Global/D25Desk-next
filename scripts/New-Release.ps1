@@ -111,10 +111,12 @@ function Assert-DraftReleaseReady {
     if ($missing.Count -gt 0) {
         throw "Draft release $($Release.tagName) is missing required assets: $($missing -join ', '). Wait for the Release workflow to finish."
     }
-    $hasUpdaterSignature = $present -ccontains "D25Desk_${ReleaseVersion}_x64-setup.exe.sig"
-    $hasUpdaterManifest = $present -ccontains 'latest.json'
-    if ($hasUpdaterSignature -ne $hasUpdaterManifest) {
-        throw "Draft release $($Release.tagName) must include both updater assets or neither."
+    $disabledUpdateAssets = @(
+        "D25Desk_${ReleaseVersion}_x64-setup.exe.sig"
+        'latest.json'
+    ) | Where-Object { $present -ccontains $_ }
+    if ($disabledUpdateAssets.Count -gt 0) {
+        throw "Automatic updates are disabled; draft release $($Release.tagName) must not include updater assets."
     }
     if ([string]$Release.body -notmatch '(?m)^\*\*Code signing:\*\* Production Authenticode signatures verified\.$') {
         throw "Draft release $($Release.tagName) does not have verified production Authenticode signatures; it must not be published."
@@ -194,7 +196,7 @@ function Publish-DraftRelease {
             Write-Host ("    - {0} ({1} MB)" -f $asset.name, $mb)
         }
         Write-Host ""
-        Write-Host "Publishing makes this release live for the in-app updater, website download, and WinGet PR automation." -ForegroundColor Yellow
+        Write-Host "Publishing makes this release live on the website and enables WinGet PR automation." -ForegroundColor Yellow
 
         if ($PreviewOnly) {
             Write-Host "[DryRun] Would run: gh release edit $tag --draft=false" -ForegroundColor Green
@@ -286,7 +288,7 @@ function Start-Release {
 
     $metaRaw = (Invoke-Capture -FilePath 'cargo' -Arguments @('metadata', '--manifest-path', $cargoToml, '--format-version', '1', '--no-deps')).Output -join "`n"
     $meta = $metaRaw | ConvertFrom-Json
-    $actualVersion = ($meta.packages | Where-Object { $_.name -eq 'muelle' } | Select-Object -ExpandProperty version)
+    $actualVersion = ($meta.packages | Where-Object { $_.name -eq 'd25desk' } | Select-Object -ExpandProperty version)
     if ($actualVersion -cne $ReleaseVersion) {
         throw "Workspace version mismatch: expected $ReleaseVersion, found $actualVersion."
     }

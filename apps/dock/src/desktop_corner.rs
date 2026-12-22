@@ -28,7 +28,7 @@ use windows::{
     core::w,
 };
 
-const CORNER_CLASS: windows::core::PCWSTR = w!("MuelleDesktopCorner");
+const CORNER_CLASS: windows::core::PCWSTR = w!("D25DeskDesktopCorner");
 /// Logical side of the bottom-right corner hotspot at 96 DPI. Small enough to
 /// stay clear of maximized apps' bottom-right scrollbars and status bar buttons,
 /// while catching Fitts's-Law corner slams effortlessly.
@@ -209,7 +209,7 @@ unsafe extern "system" fn corner_wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPA
                     && contains(rect, point)
             };
             if was_pressed && inside {
-                muelle_shell::launcher::show_desktop();
+                d25desk_shell::launcher::show_desktop();
             }
         }
         WM_CAPTURECHANGED => {

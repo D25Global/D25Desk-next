@@ -82,7 +82,7 @@ pub(super) const TEXT: Strings = Strings {
     remove_from_dock: "독에서 제거(&R)",
     system_about: "이 PC 정보",
     system_windows_settings: "Windows 설정…",
-    system_muelle_settings: "D25Desk 설정…",
+    system_d25desk_settings: "D25Desk 설정…",
     system_force_quit_app: "{app} 강제 종료…",
     system_force_quit: "강제 종료…",
     system_no_apps: "열린 앱 없음",

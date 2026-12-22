@@ -42,8 +42,8 @@ pub enum TransportGlyph {
 }
 
 use anyhow::{Context, Result};
-use muelle_core::frame::DockEdge;
-use muelle_shell::{icons::IconImage, system::icon_font};
+use d25desk_core::frame::DockEdge;
+use d25desk_shell::{icons::IconImage, system::icon_font};
 use windows::{
     Foundation::Size,
     Graphics::DirectX::{DirectXAlphaMode, DirectXPixelFormat},
@@ -1958,7 +1958,7 @@ fn draw_image_in(
 /// The interface font: Segoe UI Variable on Windows 11, Segoe UI on
 /// Windows 10, which does not have it.
 fn text_font() -> windows::core::PCWSTR {
-    if muelle_shell::system::is_windows_11() {
+    if d25desk_shell::system::is_windows_11() {
         w!("Segoe UI Variable Text")
     } else {
         w!("Segoe UI")

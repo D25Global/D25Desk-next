@@ -304,6 +304,7 @@
   "groupMinimize": "کمینه‌سازی",
   "zoom": "زوم",
   "updatesNow": "این نسخه",
+  "updatesDisabled": "به‌روزرسانی خودکار غیرفعال است. نسخه‌ها را دستی دانلود و نصب کنید.",
   "shortcutsFolder": "پوشهٔ میانبرها",
   "shortcutsFolderHint": "محتوای یک پوشه را از داک باز کنید.",
   "shortcutsFolderChoose": "انتخاب…",

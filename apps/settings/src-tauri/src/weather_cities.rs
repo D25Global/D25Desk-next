@@ -1,5 +1,5 @@
 //! Explicit city searches only: one bounded request, no background discovery.
-use muelle_config::WeatherCity;
+use d25desk_config::WeatherCity;
 use serde::Deserialize;
 use std::{
     io::Read,
@@ -85,7 +85,7 @@ fn search(query: &str, language: &str) -> Result<Vec<WeatherCity>, String> {
         .connect_timeout(Duration::from_secs(3))
         .timeout(Duration::from_secs(10))
         .retry(reqwest::retry::never())
-        .user_agent("Muelle/city-search")
+        .user_agent("D25Desk/city-search")
         .build()
         .map_err(|_| "unavailable")?;
     let mut url = reqwest::Url::parse("https://geocoding-api.open-meteo.com/v1/search")

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="50%" alt="Muelle" src="https://github.com/user-attachments/assets/8c715a53-a0df-4780-9dd4-09ce3ccd9043" />
+<img width="50%" alt="D25Desk" src="https://github.com/user-attachments/assets/8c715a53-a0df-4780-9dd4-09ce3ccd9043" />
 
   **Un dock ligero, inspirado en macOS, para Windows 10 y 11.**
 
@@ -9,11 +9,11 @@
   [English](README.md) · **Español** · [Français](README.fr.md) · [فارسی](README.fa.md)
 </div>
 
-Muelle sustituye la barra de tareas de Windows por un dock personalizable y una
+D25Desk sustituye la barra de tareas de Windows por un dock personalizable y una
 barra superior opcional al estilo de macOS. Está hecho para Windows 10 y 11 y sigue
 en desarrollo activo.
 
-<img width="1919" height="1008" alt="Muelle en Windows 11" src="https://github.com/user-attachments/assets/b6c44203-c425-43fb-adf5-e2edd2f02257" />
+<img width="1919" height="1008" alt="D25Desk en Windows 11" src="https://github.com/user-attachments/assets/b6c44203-c425-43fb-adf5-e2edd2f02257" />
 
 ## Funciones
 
@@ -71,37 +71,37 @@ en desarrollo activo.
   Elige uno en el desplegable o sigue automáticamente el idioma de Windows.
 
 El efecto genio está **activado por defecto** y se puede desactivar en Ajustes →
-Ventanas. Mientras está activo, Muelle
+Ventanas. Mientras está activo, D25Desk
 desactiva las transiciones de Windows en las ventanas que sigue, para poder
 dibujar su animación; las devuelve al cerrarse.
 
 ## Instalar
 
-**[Descargar Muelle-Setup.exe](https://github.com/crafter-station/Muelle/releases/latest/download/Muelle-Setup.exe)**
+**[Descargar D25Desk-Setup.exe](https://github.com/D25Global/D25Desk/releases/latest/download/D25Desk-Setup.exe)**
 (Windows 10 versión 1903 o posterior, o Windows 11; 64 bits) o elige una versión en
-[Releases](https://github.com/crafter-station/Muelle/releases).
+[Releases](https://github.com/D25Global/D25Desk/releases).
 
-1. Ejecuta `Muelle-Setup.exe`. Se instala solo para tu usuario: sin permisos de
+1. Ejecuta `D25Desk-Setup.exe`. Se instala solo para tu usuario: sin permisos de
    administrador, sin asistente, en unos dos segundos.
-2. Muelle es nuevo, así que SmartScreen puede no reconocerlo todavía y decir que
+2. D25Desk es nuevo, así que SmartScreen puede no reconocerlo todavía y decir que
    protegió tu PC. Elige **Más información → Ejecutar de todas formas**. Ver la
-   [política de firma de código](https://muelle.crafter.run/code-signing-policy).
-3. Aparece el dock y se oculta la barra de tareas de Windows. Desde entonces Muelle
+   [política de firma de código](https://www.d25.live/code-signing-policy).
+3. Aparece el dock y se oculta la barra de tareas de Windows. Desde entonces D25Desk
    se abre al iniciar Windows; puedes desactivarlo en Ajustes → Sistema.
 
-Abre **Muelle** desde el menú Inicio (o clic derecho en el dock → *Ajustes de
-Muelle…*) para cambiar el dock. Ajustes también busca actualizaciones y las instala.
+Abre **D25Desk** desde el menú Inicio (o clic derecho en el dock → *Ajustes de
+D25Desk…*) para cambiar el dock. Ajustes también busca actualizaciones y las instala.
 
-Para salir de Muelle y volver a mostrar la barra de tareas, haz clic derecho en
-el dock → *Salir de Muelle*.
+Para salir de D25Desk y volver a mostrar la barra de tareas, haz clic derecho en
+el dock → *Salir de D25Desk*.
 Para quitarlo del todo: Configuración de Windows → Aplicaciones → Aplicaciones
-instaladas → Muelle → Desinstalar; la barra vuelve y no queda nada en marcha.
+instaladas → D25Desk → Desinstalar; la barra vuelve y no queda nada en marcha.
 
 ## Probarlo desde el código
 
 ### Requisitos
 
-- Windows 10 (versión 1903 o posterior) o Windows 11. En Windows 10, Muelle
+- Windows 10 (versión 1903 o posterior) o Windows 11. En Windows 10, D25Desk
   usa el desenfoque de fondo del sistema cuando los efectos de transparencia de
   Windows están activados y vuelve a paneles sólidos en caso contrario.
 - Rust con la toolchain MSVC y las Build Tools de C++ de Visual Studio
@@ -112,14 +112,14 @@ instaladas → Muelle → Desinstalar; la barra vuelve y no queda nada en marcha
 Desde la raíz del repositorio:
 
 ```powershell
-cargo run -p muelle
+cargo run -p d25desk
 ```
 
 El dock oculta la barra de tareas mientras está en marcha. Pulsa **Ctrl+C** en la
-terminal para salir; Muelle debería devolver la barra solo. Para devolverla a mano:
+terminal para salir; D25Desk debería devolver la barra solo. Para devolverla a mano:
 
 ```powershell
-cargo run -p muelle -- --restore
+cargo run -p d25desk -- --restore
 ```
 
 ### Ejecutar Ajustes
@@ -161,31 +161,31 @@ pnpm build
 |---|---|
 | `apps/dock` | El dock nativo de Windows |
 | `apps/settings` | La app de Ajustes (Tauri) |
-| `crates/muelle-core` | Lógica de disposición y animación, independiente de la plataforma |
-| `crates/muelle-shell` | Integración con el shell de Windows |
-| `crates/muelle-config` | Ajustes compartidos y su guardado |
-| `muelle/` | La web (Astro) |
+| `crates/d25desk-core` | Lógica de disposición y animación, independiente de la plataforma |
+| `crates/d25desk-shell` | Integración con el shell de Windows |
+| `crates/d25desk-config` | Ajustes compartidos y su guardado |
+| `d25desk/` | La web (Astro) |
 
 ## Privacidad
 
-Muelle no recoge datos, no tiene telemetría y nunca envía nada al proyecto. Hace
+D25Desk no recoge datos, no tiene telemetría y nunca envía nada al proyecto. Hace
 dos tipos de conexión de red, ambas opcionales:
 
 - **Actualizaciones:** Ajustes pregunta a GitHub Releases si hay una versión
   nueva al abrirse y, una vez al día, un par de minutos después de encender el
-  ordenador, Muelle hace lo mismo en segundo plano e instala lo que encuentre
+  ordenador, D25Desk hace lo mismo en segundo plano e instala lo que encuentre
   (el dock en sí nunca usa la red). La instalación se desactiva en Ajustes →
   Sistema → *Instalar actualizaciones automáticamente*, y todo con *Buscar
   actualizaciones automáticamente*.
 - **Uso de proveedores de IA:** mientras un cliente compatible está abierto,
-  Muelle reutiliza su sesión local para consultar los límites disponibles de
+  D25Desk reutiliza su sesión local para consultar los límites disponibles de
   su proveedor cada cinco minutos mientras está visible, o al pulsar Actualizar.
   Gemini CLI y Antigravity pueden mostrar por separado las cuotas de Gemini Pro
   y Flash; Antigravity se consulta mediante su servicio local. Las credenciales
-  permanecen en memoria; Muelle no las guarda. Para Z.ai Coding Plan, Muelle
+  permanecen en memoria; D25Desk no las guarda. Para Z.ai Coding Plan, D25Desk
   lee la clave del `auth.json` local de OpenCode o de `ZAI_API_KEY` /
   `ZHIPU_API_KEY` y la envía al servicio de cuotas de Z.ai. Desactiva las
   consultas en Ajustes → Barra superior → *Mostrar uso de proveedores de IA*.
 - **Notificaciones:** el contenido y los avisos de las notificaciones se procesan exclusivamente en la memoria local de tu equipo; nunca se escriben en disco, ni se guardan en registros ni se transmiten por la red.
 
-Detalles: [muelle.crafter.run/privacy](https://muelle.crafter.run/privacy).
+Detalles: [www.d25.live/privacy](https://www.d25.live/privacy).

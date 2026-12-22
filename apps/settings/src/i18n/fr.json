@@ -304,6 +304,7 @@
   "groupMinimize": "Réduction",
   "zoom": "Agrandir",
   "updatesNow": "Cette version",
+  "updatesDisabled": "Les mises à jour automatiques sont désactivées. Téléchargez et installez les versions manuellement.",
   "shortcutsFolder": "Dossier de raccourcis",
   "shortcutsFolderHint": "Ouvrez le contenu d'un dossier depuis le Dock.",
   "shortcutsFolderChoose": "Choisir…",

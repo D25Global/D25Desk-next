@@ -13,7 +13,7 @@ use std::{
 };
 
 use anyhow::Result;
-use muelle_shell::{
+use d25desk_shell::{
     icon_cache::{AppVisual, IconCache},
     power,
 };
@@ -44,7 +44,7 @@ pub struct Visuals {
     results: Receiver<Loaded>,
     ready: HashMap<Request, Option<AppVisual>>,
     pending: HashSet<Request>,
-    avatars: HashMap<String, Rc<muelle_shell::icons::IconImage>>,
+    avatars: HashMap<String, Rc<d25desk_shell::icons::IconImage>>,
     generations: HashMap<String, u64>,
     generation: u64,
     window: Arc<AtomicIsize>,
@@ -55,7 +55,7 @@ impl Visuals {
         Self::start(window, message, |id, variant| {
             IconCache::default()
                 .get_variant(id, variant, ICON_SIZE)
-                .inspect_err(|error| eprintln!("muelle: {error}"))
+                .inspect_err(|error| eprintln!("d25desk: {error}"))
                 .ok()
         })
     }
@@ -76,7 +76,7 @@ impl Visuals {
             let load = Arc::clone(&load);
             let window = Arc::clone(&window);
             thread::Builder::new()
-                .name(format!("muelle-icons-{index}"))
+                .name(format!("d25desk-icons-{index}"))
                 .spawn(move || {
                     power::set_thread_efficiency(true);
                     // SAFETY: Each worker owns its COM apartment and balances
@@ -224,7 +224,7 @@ impl Visuals {
         // profile check must not rebuild the Dock or upload the same avatar.
     }
 
-    pub fn avatar(&self, id: &str) -> Option<Rc<muelle_shell::icons::IconImage>> {
+    pub fn avatar(&self, id: &str) -> Option<Rc<d25desk_shell::icons::IconImage>> {
         self.avatars.get(id).cloned()
     }
 }
@@ -239,7 +239,7 @@ impl Drop for Visuals {
 
 /// A temporary label that does no file access or shell lookup.
 pub fn fallback_name(id: &str) -> String {
-    if let Some(profile) = muelle_shell::browser_profiles::Profile::parse(id) {
+    if let Some(profile) = d25desk_shell::browser_profiles::Profile::parse(id) {
         return profile.fallback_name();
     }
     let file = id.rsplit(['\\', '/']).next().unwrap_or(id);
@@ -257,7 +257,7 @@ mod tests {
     #[test]
     fn an_unchanged_profile_refresh_reuses_its_avatar_and_needs_no_recomposition() -> Result<()> {
         let mut visuals = Visuals::start(HWND::default(), 0, |_, _| {
-            let image = muelle_shell::icons::IconImage {
+            let image = d25desk_shell::icons::IconImage {
                 width: 1,
                 height: 1,
                 bgra: vec![0, 0, 0, 255],
@@ -324,13 +324,13 @@ mod tests {
             }
             Some(AppVisual {
                 name: version.to_string(),
-                icon: muelle_shell::icons::IconImage {
+                icon: d25desk_shell::icons::IconImage {
                     width: 1,
                     height: 1,
                     bgra: vec![0, 0, 0, 255],
                 },
                 unbadged: None,
-                avatar: Some(muelle_shell::icons::IconImage {
+                avatar: Some(d25desk_shell::icons::IconImage {
                     width: 1,
                     height: 1,
                     bgra: vec![version as u8, 0, 0, 255],
@@ -417,7 +417,7 @@ mod tests {
         let mut visuals = Visuals::start(HWND::default(), 0, |_, variant| {
             Some(AppVisual {
                 name: variant.to_owned(),
-                icon: muelle_shell::icons::IconImage {
+                icon: d25desk_shell::icons::IconImage {
                     width: 1,
                     height: 1,
                     bgra: vec![0, 0, 0, 255],

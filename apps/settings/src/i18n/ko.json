@@ -304,6 +304,7 @@
   "groupMinimize": "최소화",
   "zoom": "확대/축소",
   "updatesNow": "현재 버전",
+  "updatesDisabled": "자동 업데이트가 비활성화되어 있습니다. 릴리스를 직접 다운로드하고 설치하세요.",
   "shortcutsFolder": "바로 가기 폴더",
   "shortcutsFolderHint": "독에서 폴더 내용을 바로 엽니다.",
   "shortcutsFolderChoose": "선택…",

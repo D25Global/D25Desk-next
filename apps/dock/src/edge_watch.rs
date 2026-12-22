@@ -7,7 +7,7 @@ use std::{
 };
 
 use anyhow::Result;
-use muelle_core::frame::DockEdge;
+use d25desk_core::frame::DockEdge;
 use windows::Win32::{
     Foundation::{HWND, LPARAM, POINT, RECT, WPARAM},
     System::Threading::GetCurrentThreadId,
@@ -219,7 +219,7 @@ impl EdgeWatch {
     pub fn start(window: HWND) -> Result<Self> {
         let (sender, receiver) = std::sync::mpsc::channel();
         let join = thread::Builder::new()
-            .name("muelle-edge".into())
+            .name("d25desk-edge".into())
             .spawn(move || {
                 // SAFETY: This thread owns the message queue and timer.
                 unsafe {
@@ -321,7 +321,7 @@ mod tests {
             let window = CreateWindowExW(
                 Default::default(),
                 w!("STATIC"),
-                w!("Muelle edge test"),
+                w!("D25Desk edge test"),
                 WS_POPUP,
                 0,
                 0,

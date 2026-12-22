@@ -1,5 +1,5 @@
 [package]
-name = "muelle-settings"
+name = "d25desk-settings"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,11 +11,10 @@ workspace = true
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-muelle-config.workspace = true
-muelle-shell.workspace = true
+d25desk-config.workspace = true
+d25desk-shell.workspace = true
 serde.workspace = true
 tauri = { version = "2", features = [] }
-tauri-plugin-updater = "2"
 # A second launch (dock menu, Start menu) focuses the open window instead of
 # opening another one that would save the same settings file.
 tauri-plugin-single-instance = "2"

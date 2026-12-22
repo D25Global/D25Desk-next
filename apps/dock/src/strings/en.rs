@@ -73,7 +73,7 @@ pub(super) const TEXT: Strings = Strings {
     remove_from_dock: "&Remove from Dock",
     system_about: "About This PC",
     system_windows_settings: "Windows Settings…",
-    system_muelle_settings: "D25Desk Settings…",
+    system_d25desk_settings: "D25Desk Settings…",
     system_force_quit_app: "Force Quit {app}…",
     system_force_quit: "Force Quit…",
     system_no_apps: "No apps open",

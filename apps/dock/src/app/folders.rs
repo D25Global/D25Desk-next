@@ -1,8 +1,8 @@
 //! Pinned dock folders and their glass stack popup (issue #176).
 
 use anyhow::Result;
-use muelle_config::{FolderSort, FolderView, PinnedFolder};
-use muelle_core::magnify::magnify;
+use d25desk_config::{FolderSort, FolderView, PinnedFolder};
+use d25desk_core::magnify::magnify;
 use windows::Win32::UI::WindowsAndMessaging::SetTimer;
 
 use crate::{

@@ -2,9 +2,9 @@
 use super::super::{ASSETS_READY, App, HOVER_OMEGA, Press, PreviewOrder};
 use crate::{assets::Visuals, gfx::Gfx, thumbnails::Thumbnails};
 use anyhow::Result;
-use muelle_config::Config;
-use muelle_core::{attention::Attention, roster::Roster, spring::Spring};
-use muelle_shell::{power, tracker::WindowTracker};
+use d25desk_config::Config;
+use d25desk_core::{attention::Attention, roster::Roster, spring::Spring};
+use d25desk_shell::{power, tracker::WindowTracker};
 use std::{collections::HashMap, time::Instant};
 use windows::{
     Win32::{
@@ -39,7 +39,7 @@ impl Fixture {
             CreateWindowExW(
                 WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW,
                 w!("STATIC"),
-                w!("Muelle hiding regression"),
+                w!("D25Desk hiding regression"),
                 WS_POPUP,
                 -32000,
                 -32000,
@@ -230,7 +230,7 @@ fn native_dock_leave_cannot_leave_an_idle_capture_blocking_sibling_windows() -> 
     app.on_mouse_leave()?;
     assert!(unsafe { GetCapture() }.is_invalid());
 
-    // Never take capture away from another Muelle popup or slider.
+    // Never take capture away from another D25Desk popup or slider.
     unsafe { SetCapture(app.visual) };
     app.on_mouse_leave()?;
     assert_eq!(unsafe { GetCapture() }, app.visual);
@@ -319,7 +319,7 @@ fn native_fixed_display_is_retained_in_all_hiding_modes_and_rejects_other_edges(
 #[test]
 #[ignore = "Own hidden windows and edge observer only; no taskbar, focus or settings changes"]
 fn native_single_monitor_hiding_keeps_an_independent_reveal_observer() -> Result<()> {
-    use muelle_config::DockPosition;
+    use d25desk_config::DockPosition;
     use windows::Win32::{Foundation::RECT, UI::WindowsAndMessaging::GetForegroundWindow};
 
     let _queue = queue()?;
@@ -689,7 +689,7 @@ fn native_weather_hover_keeps_the_dock_open_and_disabling_releases_it() -> Resul
         },
         scale: 1.0,
         revision: 0,
-        language: muelle_config::Language::En,
+        language: d25desk_config::Language::En,
         temperature_unit: Default::default(),
         style: Default::default(),
     };
@@ -768,7 +768,7 @@ fn native_forecast_popup_holds_autohide_ignores_foreign_events_and_closes() -> R
         appearance::{Look, Material},
         weather::popup::{CLOSE, Context, Popup, data::Data},
     };
-    use muelle_core::frame::DockEdge;
+    use d25desk_core::frame::DockEdge;
     use windows::Win32::Foundation::RECT;
     let _queue = queue()?;
     let mut fixture = Fixture::new()?;
@@ -795,7 +795,7 @@ fn native_forecast_popup_holds_autohide_ignores_foreign_events_and_closes() -> R
             light: false,
             glass: crate::appearance::Glass::Solid,
         },
-        language: muelle_config::Language::Es,
+        language: d25desk_config::Language::Es,
         temperature_unit: Default::default(),
         revision: 0,
         hour: 0,

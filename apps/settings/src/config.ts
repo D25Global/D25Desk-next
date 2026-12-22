@@ -79,7 +79,7 @@ export interface SearchKeyword {
   url: string;
 }
 
-/** Mirrors `muelle_config::SearchConfig`. */
+/** Mirrors `d25desk_config::SearchConfig`. */
 export interface SearchConfig {
   enabled: boolean;
   hotkey: string;
@@ -120,7 +120,7 @@ export interface SearchConfig {
   keywords: SearchKeyword[];
 }
 
-/** The ranges `muelle_config` keeps these settings within. */
+/** The ranges `d25desk_config` keeps these settings within. */
 export const SEARCH_LIMITS = {
   width: { min: 520, max: 960 },
   opacity: { min: 30, max: 95 },
@@ -130,12 +130,12 @@ export const SEARCH_LIMITS = {
   contentResults: { min: 1, max: 6 },
 } as const;
 
-/** Mirrors `muelle_config::MenuBarIcon`. */
+/** Mirrors `d25desk_config::MenuBarIcon`. */
 export type MenuBarIcon = "ring" | "windows" | "macos" | "custom";
-/** Why a picture was refused: `muelle_shell::menu_icon::Problem` codes. */
+/** Why a picture was refused: `d25desk_shell::menu_icon::Problem` codes. */
 export type IconProblem = "format" | "size" | "square" | "dimensions" | "save";
 
-/** Mirrors `muelle_config::Config`. */
+/** Mirrors `d25desk_config::Config`. */
 export interface Config {
   version: number;
   pinned: string[];
@@ -293,7 +293,7 @@ export const MAX_MAGNIFIED_SIZE = 160;
 
 export const loadConfig = () => invoke<Config>("get_config");
 /** A `.catch` handler for failures the window recovers from on its own:
- * nothing is shown, but the error is written to muelle.log. */
+ * nothing is shown, but the error is written to d25desk.log. */
 export const logError = (context: string) => (error: unknown) => {
   void invoke<void>("log_frontend_error", { context, message: String(error) }).catch(() => { });
 };
@@ -341,16 +341,6 @@ export const pickClockTarget = (
 export const pickMenuIcon = (current: string | null, images: string) =>
   invoke<string | null>("pick_menu_icon", { current, images });
 export const menuIconPreview = (path: string) => invoke<string | null>("menu_icon_preview", { path });
-export interface UpdateInfo {
-  version: string;
-  /** Release page with the notes, if the manifest has one. */
-  notes: string | null;
-}
-
-/** Resolves to the newer version available, or null when up to date. */
-export const checkUpdate = () => invoke<UpdateInfo | null>("check_update");
-export const openReleaseNotes = (url: string) =>
-  invoke<void>("open_release_notes", { url });
 /** Fixed project URL, opened only when the user asks. */
 export const openRepository = () => invoke<void>("open_repository");
 /** Version, Windows build, displays and settings without location or user name. */
@@ -408,8 +398,6 @@ export const setWallpaperSlideshow = async (enabled: boolean, intervalMinutes: n
   wallpaperSelectionRequest = undefined;
   return state;
 };
-export const installUpdate = () => invoke<void>("install_update");
-
 export interface SearchStatus {
   running: boolean;
   /** The shortcut in effect; null if none could be claimed. */

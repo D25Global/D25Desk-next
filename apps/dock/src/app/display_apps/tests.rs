@@ -1,7 +1,7 @@
 use super::*;
 use crate::app::visibility::tests::{Fixture, queue};
-use muelle_core::roster::Roster;
-use muelle_shell::tracker::TrackedWindow;
+use d25desk_core::roster::Roster;
+use d25desk_shell::tracker::TrackedWindow;
 
 fn screen(x: i32) -> RECT {
     RECT {
@@ -125,8 +125,8 @@ fn display_scopes_use_distinct_entry_lists_and_do_not_filter_the_shared_tracker(
     app.prepare_assets(
         48,
         1.0,
-        crate::appearance::resolve(muelle_config::Appearance::Dark, false, true),
-        muelle_core::frame::DockEdge::Bottom,
+        crate::appearance::resolve(d25desk_config::Appearance::Dark, false, true),
+        d25desk_core::frame::DockEdge::Bottom,
     );
     assert!(
         app.assets.contains_key("right"),

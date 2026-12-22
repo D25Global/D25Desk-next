@@ -2,8 +2,8 @@
 //! performance monitor), clicks, and the look they produce.
 
 use anyhow::Result;
-use muelle_config::Language;
-use muelle_shell::{
+use d25desk_config::Language;
+use d25desk_shell::{
     app_badges::{ToastSummary, has_unread_toasts},
     launcher,
     status::{self, AudioWatch, Network, Volume},
@@ -75,7 +75,7 @@ impl MenuBar {
             .is_some_and(AudioWatch::take_default_changed);
         let retry_due = Instant::now() >= self.accessory_retry_at
             && self.accessories.as_ref().is_none_or(|monitor| {
-                monitor.snapshot().state == muelle_shell::accessories::State::Unavailable
+                monitor.snapshot().state == d25desk_shell::accessories::State::Unavailable
             });
         if self.accessories_enabled
             && audio_changed
@@ -494,9 +494,9 @@ impl MenuBar {
             return Ok(());
         }
         self.picture = file.and_then(|file| {
-            muelle_shell::menu_icon::load(std::path::Path::new(file), super::PICTURE_PIXELS)
+            d25desk_shell::menu_icon::load(std::path::Path::new(file), super::PICTURE_PIXELS)
                 .inspect_err(|problem| {
-                    muelle_shell::log::line(&format!("icono de la barra: {problem:?}"));
+                    d25desk_shell::log::line(&format!("icono de la barra: {problem:?}"));
                 })
                 .ok()
                 .map(|image| (file.to_owned(), image))
@@ -700,7 +700,7 @@ impl MenuBar {
             screen: monitor.screen,
             scale: monitor.scale,
             material: appearance.material,
-            light: tint.map_or(appearance.light, muelle_shell::sample::is_light),
+            light: tint.map_or(appearance.light, d25desk_shell::sample::is_light),
             glass: appearance.glass,
             tint,
             app_name: self.app_name.clone(),
@@ -747,7 +747,7 @@ impl MenuBar {
             return;
         }
         if wanted {
-            let mut sampler = muelle_shell::monitor::Sampler::default();
+            let mut sampler = d25desk_shell::monitor::Sampler::default();
             // Memory reads at once; CPU and network keep their last values
             // until the first sample, half a second later.
             self.monitor_reading.memory = sampler.sample().memory;
@@ -837,7 +837,7 @@ impl MenuBar {
                 |value| {
                     format!(
                         "{arrow} {}",
-                        muelle_shell::monitor::format_rate(value, comma)
+                        d25desk_shell::monitor::format_rate(value, comma)
                     )
                 },
             )

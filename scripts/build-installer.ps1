@@ -1,10 +1,6 @@
 # Builds the one-step installer: D25Desk_<version>_x64-setup.exe.
 # Usage: scripts/build-installer.ps1   (from any folder)
 #
-# With TAURI_SIGNING_PRIVATE_KEY (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD) set,
-# it also writes the updater signature (<installer>.sig). Without them it
-# builds an unsigned installer, fine for local testing.
-
 # Not 'Stop': Windows PowerShell turns cargo's progress on stderr into errors;
 # each native step checks $LASTEXITCODE instead.
 $ErrorActionPreference = 'Continue'
@@ -14,7 +10,7 @@ try {
     $target = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).target_directory
     $triple = 'x86_64-pc-windows-msvc'
 
-    cargo build --release -p muelle --bin D25Desk
+    cargo build --release -p d25desk --bin D25Desk
     if ($LASTEXITCODE) { throw 'cargo build D25Desk failed' }
 
     # Tauri bundles sidecars from src-tauri/binaries/<name>-<target triple>.exe.
@@ -22,17 +18,9 @@ try {
     New-Item -ItemType Directory -Force $binaries -ErrorAction Stop | Out-Null
     Copy-Item (Join-Path $target 'release/D25Desk.exe') (Join-Path $binaries "D25Desk-$triple.exe") -Force -ErrorAction Stop
 
-    $configs = @('--config', 'src-tauri/tauri.bundle.conf.json')
-    if (-not $env:TAURI_SIGNING_PRIVATE_KEY) {
-        Write-Warning 'TAURI_SIGNING_PRIVATE_KEY is not set: building without the updater signature.'
-        $unsigned = Join-Path $env:TEMP 'D25Desk-unsigned.conf.json'
-        '{ "bundle": { "createUpdaterArtifacts": false } }' | Set-Content -Encoding ascii $unsigned
-        $configs += @('--config', $unsigned)
-    }
-
     Push-Location (Join-Path $root 'apps/settings')
     try {
-        pnpm tauri build @configs
+        pnpm tauri build --config src-tauri/tauri.bundle.conf.json
         if ($LASTEXITCODE) { throw 'tauri build failed' }
     } finally { Pop-Location }
 

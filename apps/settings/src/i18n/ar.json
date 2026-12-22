@@ -304,6 +304,7 @@
   "groupMinimize": "التصغير",
   "zoom": "التكبير",
   "updatesNow": "هذا الإصدار",
+  "updatesDisabled": "التحديثات التلقائية معطلة. نزّل الإصدارات وثبّتها يدويًا.",
   "shortcutsFolder": "مجلد الاختصارات",
   "shortcutsFolderHint": "فتح محتويات مجلد من Dock.",
   "shortcutsFolderChoose": "اختيار…",

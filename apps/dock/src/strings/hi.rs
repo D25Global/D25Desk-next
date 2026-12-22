@@ -82,7 +82,7 @@ pub(super) const TEXT: Strings = Strings {
     jump_tasks: "कार्य",
     system_about: "इस PC के बारे में",
     system_windows_settings: "Windows सेटिंग…",
-    system_muelle_settings: "D25Desk सेटिंग…",
+    system_d25desk_settings: "D25Desk सेटिंग…",
     system_force_quit_app: "{app} को ज़बरन बंद करें…",
     system_force_quit: "ज़बरन बंद करें…",
     system_no_apps: "कोई ऐप खुला नहीं",

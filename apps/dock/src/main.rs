@@ -1,14 +1,14 @@
 //! D25Desk: a macOS-style dock for Windows.
 //!
 //! Usage:
-//! - `muelle`                     starts or recovers the dock
-//! - `muelle --quit`              closes the running dock
-//! - `muelle --restore`           restores the Windows taskbar
-//! - `muelle --autostart on|off`  enables or disables startup with Windows
-//! - `muelle --guard <pid>`       internal watchdog process
-//! - `muelle --usage-worker`      internal one-shot quota reader
-//! - `muelle --shell-worker`      internal one-shot shell action
-//! - `muelle --search-worker <pid>` internal search window process
+//! - `d25desk`                     starts or recovers the dock
+//! - `d25desk --quit`              closes the running dock
+//! - `d25desk --restore`           restores the Windows taskbar
+//! - `d25desk --autostart on|off`  enables or disables startup with Windows
+//! - `d25desk --guard <pid>`       internal watchdog process
+//! - `d25desk --usage-worker`      internal one-shot quota reader
+//! - `d25desk --shell-worker`      internal one-shot shell action
+//! - `d25desk --search-worker <pid>` internal search window process
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -41,7 +41,7 @@ mod search_worker;
 mod shell_work;
 mod strings;
 mod thumbnails;
-use muelle_shell::tiles;
+use d25desk_shell::tiles;
 mod tray;
 mod usage;
 mod weather;
@@ -49,7 +49,7 @@ mod weather;
 use std::env;
 
 use anyhow::{Context, Result, bail};
-use muelle_shell::{autostart, taskbar};
+use d25desk_shell::{autostart, taskbar};
 use windows::{
     Win32::{
         Foundation::{ERROR_ALREADY_EXISTS, GetLastError},
@@ -123,10 +123,10 @@ fn main() -> Result<()> {
         [accessories::FLAG, visibility] => accessories::worker_main(Some(visibility)),
         [accessories::USB_FLAG] => accessories::usb_worker_main(),
         [shell_work::FLAG] => shell_work::worker_main(),
-        [muelle_search::FLAG, dock] => {
-            Ok(muelle_search::run(dock.parse().context("pid no válido")?)?)
+        [d25desk_search::FLAG, dock] => {
+            Ok(d25desk_search::run(dock.parse().context("pid no válido")?)?)
         }
-        _ => bail!("uso: muelle [--quit | --restore | --autostart on|off]"),
+        _ => bail!("uso: d25desk [--quit | --restore | --autostart on|off]"),
     }
 }
 
@@ -141,7 +141,7 @@ fn run_dock(recovered: bool) -> Result<()> {
 
     recovery::configure(recovered);
     let startup = std::time::Instant::now();
-    muelle_shell::log::line(&format!(
+    d25desk_shell::log::line(&format!(
         "proceso iniciado, versión {}; Windows lo creó hace {} ms",
         env!("CARGO_PKG_VERSION"),
         launch_delay_ms().map_or_else(|| "?".to_owned(), |ms| ms.to_string())
@@ -150,23 +150,23 @@ fn run_dock(recovered: bool) -> Result<()> {
     // before spawning the watchdog, allocating D3D/D2D/Compositor resources or
     // touching the taskbar. Uses 0% CPU during logon and returns immediately on
     // warm launches (issue #189).
-    let (shell_state, shell_wait) = muelle_shell::system::wait_for_shell_ready();
+    let (shell_state, shell_wait) = d25desk_shell::system::wait_for_shell_ready();
     match shell_state {
-        muelle_shell::system::ShellWaitOutcome::ShuttingDown => {
-            muelle_shell::log::line("sesión cerrándose durante la espera al shell; salida limpia");
-            muelle_shell::log::flush();
+        d25desk_shell::system::ShellWaitOutcome::ShuttingDown => {
+            d25desk_shell::log::line("sesión cerrándose durante la espera al shell; salida limpia");
+            d25desk_shell::log::flush();
             return Ok(());
         }
-        muelle_shell::system::ShellWaitOutcome::Ready => {
+        d25desk_shell::system::ShellWaitOutcome::Ready => {
             if shell_wait.as_millis() >= 20 {
-                muelle_shell::log::line(&format!(
+                d25desk_shell::log::line(&format!(
                     "inicio: shell de Windows listo tras {} ms",
                     shell_wait.as_millis()
                 ));
             }
         }
-        muelle_shell::system::ShellWaitOutcome::TimedOut => {
-            muelle_shell::log::line(&format!(
+        d25desk_shell::system::ShellWaitOutcome::TimedOut => {
+            d25desk_shell::log::line(&format!(
                 "inicio: espera al shell agotada tras {} ms; se continúa",
                 shell_wait.as_millis()
             ));
@@ -177,22 +177,22 @@ fn run_dock(recovered: bool) -> Result<()> {
     let result = initialize_dock();
     if let Err(error) = &result {
         recovery::graphics_error(error);
-        muelle_shell::log::line(&format!(
+        d25desk_shell::log::line(&format!(
             "el dock falló tras {} ms desde el inicio del proceso: {error:#}",
             startup.elapsed().as_millis()
         ));
     }
     taskbar::give_back_on_exit();
-    muelle_shell::log::flush();
+    d25desk_shell::log::flush();
     result
 }
 
 /// Moves to the user's folder, as programs Explorer starts without a folder
-/// of their own do. Whatever Muelle starts without a folder of its own (a folder, a document, a jump list
-/// item, its own helpers) starts in Muelle's working folder. That was the
-/// folder Muelle was started from: its install folder from the Start menu,
+/// of their own do. Whatever D25Desk starts without a folder of its own (a folder, a document, a jump list
+/// item, its own helpers) starts in D25Desk's working folder. That was the
+/// folder D25Desk was started from: its install folder from the Start menu,
 /// or a repository from a terminal, which then stayed in use and could not
-/// be moved or removed while those programs ran. On failure Muelle keeps the
+/// be moved or removed while those programs ran. On failure D25Desk keeps the
 /// folder it has.
 fn leave_working_folder() {
     if let Some(home) = env::var_os("USERPROFILE") {
@@ -203,7 +203,7 @@ fn leave_working_folder() {
 /// Time between Windows creating this process and its first line of code.
 /// At sign-in that is mostly antivirus holding an image it has not yet
 /// trusted, which no code in the process can shorten; logged to tell it apart
-/// from Muelle's own startup.
+/// from D25Desk's own startup.
 fn launch_delay_ms() -> Option<u64> {
     use windows::Win32::{
         Foundation::FILETIME,
@@ -262,7 +262,7 @@ fn initialize_dock() -> Result<()> {
 
     // Moves the `Run` autostart of 0.1.9-0.1.10 to the logon task, off the UI thread.
     let _ = std::thread::Builder::new()
-        .name("muelle-autostart".into())
+        .name("d25desk-autostart".into())
         .spawn(autostart::migrate);
     app::run()
 }
@@ -282,7 +282,7 @@ mod startup_com_tests {
     /// Runs in a child process: the MTA is process-wide state.
     #[test]
     fn mta_child() -> Result<()> {
-        let Ok(mode) = env::var("MUELLE_MTA_TEST_CHILD") else {
+        let Ok(mode) = env::var("D25DESK_MTA_TEST_CHILD") else {
             return Ok(());
         };
         if mode == "kept" {
@@ -325,7 +325,7 @@ mod startup_com_tests {
     fn the_compositor_survives_workers_leaving_the_multithreaded_apartment() -> Result<()> {
         let status = Command::new(env::current_exe()?)
             .args(["--exact", "startup_com_tests::mta_child", "--nocapture"])
-            .env("MUELLE_MTA_TEST_CHILD", "kept")
+            .env("D25DESK_MTA_TEST_CHILD", "kept")
             .status()?;
         anyhow::ensure!(status.success(), "child failed: {status}");
         Ok(())

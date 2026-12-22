@@ -1,8 +1,8 @@
-"""Builds Muelle's Windows hybrid .ico and web favicons from assets/brand/muelle-1024.png.
+"""Builds D25Desk's Windows hybrid .ico and web favicons from assets/brand/d25desk.png.
 
-Writes assets/brand/muelle.ico, copies it to apps/settings/src-tauri/icons/icon.ico,
+Writes assets/brand/d25desk.ico, copies it to apps/settings/src-tauri/icons/icon.ico,
 and updates Astro's public/brand raster icons. Run scripts/icon_preview.py afterwards
-to refresh assets/brand/muelle-preview.png.
+to refresh assets/brand/d25desk-preview.png.
 
 Usage: python scripts/make_icon.py
 """
@@ -17,10 +17,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "assets" / "brand"
-MASTER = BRAND / "muelle-1024.png"
+MASTER = BRAND / "d25desk.png"
 SETTINGS_ICON = ROOT / "apps" / "settings" / "src-tauri" / "icons" / "icon.ico"
-ASTRO_PUBLIC = ROOT / "muelle" / "public"
-ASTRO_BRAND = ROOT / "muelle" / "src" / "assets" / "brand"
+ASTRO_PUBLIC = ROOT / "d25desk" / "public"
+ASTRO_BRAND = ROOT / "d25desk" / "src" / "assets" / "brand"
 
 ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
 FAVICON_ICO_SIZES = (16, 32, 48)
@@ -131,8 +131,8 @@ def write_ico(path: Path, frames: list[Image.Image]) -> None:
 def main() -> None:
     master = premultiply(Image.open(MASTER))
     frames = [shrink(master, size) for size in ICO_SIZES]
-    write_ico(BRAND / "muelle.ico", frames)
-    shutil.copyfile(BRAND / "muelle.ico", SETTINGS_ICON)
+    write_ico(BRAND / "d25desk.ico", frames)
+    shutil.copyfile(BRAND / "d25desk.ico", SETTINGS_ICON)
 
     shrink(master, 16).save(ASTRO_PUBLIC / "favicon-16x16.png", optimize=True)
     shrink(master, 32).save(ASTRO_PUBLIC / "favicon-32x32.png", optimize=True)
@@ -141,9 +141,10 @@ def main() -> None:
     shrink(master, 512).save(ASTRO_PUBLIC / "android-chrome-512x512.png", optimize=True)
     shrink(master, 100).save(ASTRO_PUBLIC / "favicon.webp", format="WEBP", quality=95, method=6)
     write_ico(ASTRO_PUBLIC / "favicon.ico", [shrink(master, s) for s in FAVICON_ICO_SIZES])
-    shrink(master, 512).save(ASTRO_BRAND / "muelle-app.webp", format="WEBP", quality=95, method=6)
-    shrink(master, 100).save(ASTRO_BRAND / "muelle-icon.webp", format="WEBP", quality=95, method=6)
-    print(f"wrote muelle.ico ({len(frames)} frames), Settings icon, and Astro icons from {MASTER.name}")
+    shrink(master, 512).save(ASTRO_BRAND / "d25desk-app.webp", format="WEBP", quality=95, method=6)
+    shrink(master, 100).save(ASTRO_BRAND / "d25desk-icon.webp", format="WEBP", quality=95, method=6)
+    shrink(master, 512).save(ASTRO_BRAND / "d25desk-logo.webp", format="WEBP", quality=95, method=6)
+    print(f"wrote d25desk.ico ({len(frames)} frames), Settings icon, and Astro icons from {MASTER.name}")
 
 
 if __name__ == "__main__":

@@ -2,8 +2,8 @@
 //! bubbles) on it.
 
 use anyhow::Result;
-use muelle_config::{IslandPosition, IslandStyle, MenuBarIcon, PlayerStyle, UsageGauge};
-use muelle_shell::{accessories::Kind as AccessoryKind, status::Network, system};
+use d25desk_config::{IslandPosition, IslandStyle, MenuBarIcon, PlayerStyle, UsageGauge};
+use d25desk_shell::{accessories::Kind as AccessoryKind, status::Network, system};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use windows::{

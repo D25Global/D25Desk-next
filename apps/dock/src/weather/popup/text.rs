@@ -1,4 +1,4 @@
-use muelle_config::Language;
+use d25desk_config::Language;
 
 pub struct Text {
     pub hours: &'static str,

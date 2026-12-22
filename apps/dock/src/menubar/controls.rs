@@ -2,7 +2,7 @@
 //! scrolling the usage list.
 
 use anyhow::Result;
-use muelle_shell::status::Volume;
+use d25desk_shell::status::Volume;
 use std::time::{Duration, Instant};
 use windows::Win32::{
     Foundation::POINT,
@@ -616,7 +616,7 @@ impl MenuBar {
             }
         }
         if let Err(error) = self.flush_volume() {
-            muelle_shell::log::line(&format!("ajustar volumen: {error:#}"));
+            d25desk_shell::log::line(&format!("ajustar volumen: {error:#}"));
         }
         self.volume_target = None;
         Ok(true)

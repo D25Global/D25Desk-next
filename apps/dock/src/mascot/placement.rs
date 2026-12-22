@@ -1,6 +1,6 @@
 //! Shared placement for event acts and the quiet companion.
 use super::{Character, Place, Turn, cells};
-use muelle_core::frame::DockEdge;
+use d25desk_core::frame::DockEdge;
 use windows::Win32::Foundation::RECT;
 
 pub(super) struct Geometry {

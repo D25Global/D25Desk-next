@@ -26,7 +26,7 @@ pub use monitor::{Monitor, worker_main};
 use std::{env, path::PathBuf, time::SystemTime};
 
 use chrono::{DateTime, Local, Utc};
-use muelle_shell::icons::IconImage;
+use d25desk_shell::icons::IconImage;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

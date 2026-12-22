@@ -11,10 +11,10 @@
   computer is in use. CPU measurements are more reliable while the computer is idle.
 
 .EXAMPLE
-  cargo build --release -p muelle; ./scripts/measure.ps1
+  cargo build --release -p d25desk; ./scripts/measure.ps1
 #>
 param(
-    [string]$Exe = (Join-Path $env:USERPROFILE '.cargo-target\muelle\release\D25Desk.exe'),
+    [string]$Exe = (Join-Path $env:USERPROFILE '.cargo-target\d25desk\release\D25Desk.exe'),
     [int]$IdleSeconds = 10,
     # Startup work (icon cache, taskbar, status watches) settles over the first
     # seconds; sampling earlier counts it as idle use.
@@ -31,8 +31,8 @@ public static class D25DeskMeasure {
 }
 '@
 
-if (-not (Test-Path $Exe)) { throw "No existe $Exe. Compila antes: cargo build --release -p muelle" }
-if (Get-Process muelle -ErrorAction SilentlyContinue) { throw 'Ya hay un dock en marcha: ciérralo con `muelle --quit`.' }
+if (-not (Test-Path $Exe)) { throw "No existe $Exe. Compila antes: cargo build --release -p d25desk" }
+if (Get-Process d25desk -ErrorAction SilentlyContinue) { throw 'Ya hay un dock en marcha: ciérralo con `d25desk --quit`.' }
 
 $clock = [Diagnostics.Stopwatch]::StartNew()
 Start-Process $Exe -WindowStyle Hidden | Out-Null

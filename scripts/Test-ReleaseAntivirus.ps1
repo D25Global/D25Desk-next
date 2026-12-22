@@ -1,6 +1,6 @@
 # Offline regression tests: no real scan, malware, network or Defender changes.
 $ErrorActionPreference = 'Stop'
-$root = Join-Path ([IO.Path]::GetTempPath()) ("muelle-antivirus-test-" + [guid]::NewGuid())
+$root = Join-Path ([IO.Path]::GetTempPath()) ("d25desk-antivirus-test-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 $fixture = Join-Path $root 'fixture.exe'
 $reportDir = Join-Path $root 'report'
@@ -44,7 +44,7 @@ try {
     # Compile and verify the SDK vtable without creating a COM object, scanning
     # a file or invoking Save. Its slot order is part of the native ABI.
     Add-Type -Path (Join-Path $PSScriptRoot 'ReleaseAttachmentCheck.cs') -ErrorAction Stop
-    $attachmentType = [MuelleRelease.AttachmentCheck].Assembly.GetType('MuelleRelease.IAttachmentExecute')
+    $attachmentType = [D25DeskRelease.AttachmentCheck].Assembly.GetType('D25DeskRelease.IAttachmentExecute')
     $slots = @($attachmentType.GetMethods() | Sort-Object MetadataToken | ForEach-Object Name)
     $expected = @('SetClientTitle', 'SetClientGuid', 'SetLocalPath', 'SetFileName', 'SetSource',
         'SetReferrer', 'CheckPolicy', 'Prompt', 'Save')
@@ -113,15 +113,15 @@ try {
     $scan = $workflow.IndexOf('- name: Analyze the final release files with Microsoft Defender')
     $prepare = $workflow.IndexOf('- name: Prepare release files')
     $publish = $workflow.IndexOf('- name: Create draft release')
-    if ($scan -lt 0 -or $scan -ge $prepare -or $prepare -ge $publish) { throw 'Scan must precede updater manifest and release creation.' }
+    if ($scan -lt 0 -or $scan -ge $prepare -or $prepare -ge $publish) { throw 'Scan must precede release preparation and creation.' }
     if ($workflow -notmatch '-DownloadPath "target/release/bundle/nsis/' -or
         $workflow -notmatch '-DownloadSource "https://github.com/') { throw 'Release must check the downloaded installer context.' }
-    Write-Host 'PASS: rejected files cannot reach updater metadata or a draft release'
+    Write-Host 'PASS: rejected files cannot reach release metadata or a draft release'
 } finally {
     # Only this test's newly created absolute temp directory may be removed.
     $resolved = [IO.Path]::GetFullPath($root)
     $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
     if (-not $resolved.StartsWith($temp, [StringComparison]::OrdinalIgnoreCase) -or
-        [IO.Path]::GetFileName($resolved) -notlike 'muelle-antivirus-test-*') { throw 'Unsafe test cleanup path.' }
+        [IO.Path]::GetFileName($resolved) -notlike 'd25desk-antivirus-test-*') { throw 'Unsafe test cleanup path.' }
     Remove-Item -LiteralPath $resolved -Recurse -Force
 }

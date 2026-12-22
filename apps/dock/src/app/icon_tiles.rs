@@ -1,7 +1,7 @@
 //! A Dock item's tile color, chosen from its menu (issue #195).
 
 use anyhow::Result;
-use muelle_config::IconPlate;
+use d25desk_config::IconPlate;
 use windows::Win32::{
     Foundation::{COLORREF, HWND, POINT},
     UI::Controls::Dialogs::{CC_ANYCOLOR, CC_FULLOPEN, CC_RGBINIT, CHOOSECOLORW, ChooseColorW},
@@ -135,7 +135,7 @@ impl App {
             "iconTileColors".to_owned(),
             serde_json::to_value(colors)?,
         )]);
-        let saved = muelle_config::update_preferences(&muelle_config::default_path(), patch)?;
+        let saved = d25desk_config::update_preferences(&d25desk_config::default_path(), patch)?;
         self.apply_saved_config(saved)
     }
 }

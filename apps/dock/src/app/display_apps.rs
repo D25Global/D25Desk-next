@@ -1,8 +1,8 @@
 //! Per-display presentation of the shared roster, never a second window tracker.
 use super::{App, Entry, Role, window_of};
-use muelle_config::DockApps;
-use muelle_core::layout::ItemKind;
-use muelle_shell::system;
+use d25desk_config::DockApps;
+use d25desk_core::layout::ItemKind;
+use d25desk_shell::system;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use windows::Win32::Foundation::RECT;

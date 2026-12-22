@@ -9,10 +9,10 @@ pub mod text;
 mod view;
 use crate::{appearance::Look, gfx::Gfx};
 use anyhow::Result;
+use d25desk_config::Language;
+use d25desk_core::frame::DockEdge;
 use data::{Data, Selection};
 use layout::{Hit, Layout};
-use muelle_config::Language;
-use muelle_core::frame::DockEdge;
 use std::sync::OnceLock;
 use windows::{
     UI::Composition::Desktop::DesktopWindowTarget,
@@ -46,7 +46,7 @@ pub struct Context {
     pub scale: f32,
     pub look: Look,
     pub language: Language,
-    pub temperature_unit: muelle_config::WeatherTemperatureUnit,
+    pub temperature_unit: d25desk_config::WeatherTemperatureUnit,
     pub revision: u64,
     pub hour: i64,
     pub has_data: bool,
@@ -294,7 +294,7 @@ fn create(bounds: RECT) -> Result<HWND> {
     static CLASS: OnceLock<()> = OnceLock::new();
     unsafe {
         let instance = GetModuleHandleW(None)?;
-        let class = w!("MuelleWeatherPopup");
+        let class = w!("D25DeskWeatherPopup");
         CLASS.get_or_init(|| {
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(procedure),
@@ -427,27 +427,27 @@ mod tests {
             })?
         };
         let gfx = Gfx::new()?;
-        let mut forecast = muelle_weather::decode(include_bytes!(
-            "../../../../crates/muelle-weather/tests/forecast.json"
+        let mut forecast = d25desk_weather::decode(include_bytes!(
+            "../../../../crates/d25desk-weather/tests/forecast.json"
         ))?;
         let start = forecast.days[0].time;
         forecast.hours = (1..120)
-            .map(|i| muelle_weather::Hour {
+            .map(|i| d25desk_weather::Hour {
                 time: forecast.current.time + i * 3600,
                 temperature_c: 15.0 + (i % 7) as f32,
                 feels_like_c: Some(14.0),
                 wind_kmh: Some(9.0),
-                condition: muelle_weather::Condition::PartlyCloudy,
+                condition: d25desk_weather::Condition::PartlyCloudy,
                 precipitation_percent: Some(((i * 3) % 100) as u8),
                 is_day: Some(i < 8),
             })
             .collect();
         forecast.days = (0..5)
-            .map(|i| muelle_weather::Day {
+            .map(|i| d25desk_weather::Day {
                 time: start + i * 86400,
                 low_c: 10.0 + i as f32,
                 high_c: 19.0 + i as f32,
-                condition: muelle_weather::Condition::PartlyCloudy,
+                condition: d25desk_weather::Condition::PartlyCloudy,
                 wind_max_kmh: Some(18.0),
                 precipitation_percent: Some(30),
                 sunrise: Some(start + i * 86400 + 6 * 3600),

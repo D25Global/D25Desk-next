@@ -2,12 +2,11 @@ name: Release
 
 # Push a tag matching the workspace version (for example v0.1.0) to build the
 # signed installer and attach it to a draft release. Review the draft on GitHub
-# and publish it by hand: only published releases reach the website download
-# link and the in-app updater.
+# and publish it by hand: only published releases reach the website and WinGet.
 on:
   push:
     tags: ['v*']
-  # Manual runs exercise test-signing only, with no release or updater output.
+  # Manual runs exercise test-signing only, with no public release output.
   workflow_dispatch:
 
 permissions:
@@ -89,7 +88,7 @@ jobs:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
           $version = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).packages |
-            Where-Object name -eq 'muelle' | Select-Object -ExpandProperty version
+            Where-Object name -eq 'd25desk' | Select-Object -ExpandProperty version
           $lane = ./scripts/Get-ReleaseSigningMode.ps1 -EventName $env:GITHUB_EVENT_NAME `
             -Version $version -RefName $env:GITHUB_REF_NAME `
             -Organization $env:SIGNPATH_ORGANIZATION_ID -Project $env:SIGNPATH_PROJECT_SLUG `
@@ -107,12 +106,9 @@ jobs:
 
       - name: Build installer
         shell: pwsh
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ env.SIGNING_MODE != 'Test' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ env.SIGNING_MODE != 'Test' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: |
           ./scripts/build-installer.ps1
-          foreach ($name in @('muelle.pdb', 'muelle_settings.pdb')) {
+          foreach ($name in @('d25desk.pdb', 'd25desk_settings.pdb')) {
             if (-not (Test-Path -LiteralPath "target/release/$name")) {
               throw "Missing release crash symbols: $name"
             }
@@ -123,8 +119,8 @@ jobs:
         with:
           name: native-symbols-${{ env.VERSION }}-${{ github.sha }}
           path: |
-            target/release/muelle.pdb
-            target/release/muelle_settings.pdb
+            target/release/d25desk.pdb
+            target/release/d25desk_settings.pdb
           if-no-files-found: error
           retention-days: 90
 
@@ -132,16 +128,15 @@ jobs:
       # Tag pushes without SignPath remain unsigned, as before. Manual runs
       # are isolated test builds; configured tags require production. Two requests,
       # approved by hand in SignPath: first the two programs, then the
-      # installer rebuilt around them. The installer must be signed before the
-      # updater signature (.sig) is made, or the updater rejects it.
+      # installer rebuilt around them.
       - name: Collect the programs to sign
         if: env.SIGNING_MODE != 'Unsigned'
         shell: pwsh
         run: |
           ./scripts/Assert-SigningMetadata.ps1 -Version $env:VERSION `
-            -Path target/release/muelle-settings.exe,apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe
+            -Path target/release/d25desk-settings.exe,apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe
           New-Item -ItemType Directory -Force sign/binaries | Out-Null
-          Copy-Item target/release/muelle-settings.exe sign/binaries/
+          Copy-Item target/release/d25desk-settings.exe sign/binaries/
           Copy-Item apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe sign/binaries/D25Desk.exe
 
       - name: Upload the programs to sign
@@ -178,7 +173,7 @@ jobs:
         run: |
           ./scripts/Assert-Authenticode.ps1 -Mode $env:SIGNING_MODE `
             -ProductionThumbprint $env:PRODUCTION_THUMBPRINT -ReportDirectory sign/verification-binaries `
-            -Path sign/binaries-signed/D25Desk.exe,sign/binaries-signed/muelle-settings.exe
+            -Path sign/binaries-signed/D25Desk.exe,sign/binaries-signed/d25desk-settings.exe
 
       # Tauri marks the settings program while bundling; it is already marked
       # from the first build, so bundling again keeps the signature intact
@@ -190,16 +185,15 @@ jobs:
         env:
           PRODUCTION_THUMBPRINT: ${{ vars.SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT }}
         run: |
-          Copy-Item sign/binaries-signed/muelle-settings.exe target/release/ -Force
+          Copy-Item sign/binaries-signed/d25desk-settings.exe target/release/ -Force
           Copy-Item sign/binaries-signed/D25Desk.exe apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe -Force
-          '{ "bundle": { "createUpdaterArtifacts": false } }' | Set-Content -Encoding ascii no-updater.json
           Push-Location apps/settings
-          pnpm tauri bundle --bundles nsis --config src-tauri/tauri.bundle.conf.json --config ../../no-updater.json
+          pnpm tauri bundle --bundles nsis --config src-tauri/tauri.bundle.conf.json
           if ($LASTEXITCODE) { throw 'tauri bundle failed' }
           Pop-Location
           ./scripts/Assert-Authenticode.ps1 -Mode $env:SIGNING_MODE `
             -ProductionThumbprint $env:PRODUCTION_THUMBPRINT -ReportDirectory sign/verification-bundled `
-            -Path target/release/muelle-settings.exe,apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe
+            -Path target/release/d25desk-settings.exe,apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe
           New-Item -ItemType Directory -Force sign/installer | Out-Null
           ./scripts/Assert-SigningMetadata.ps1 -Version $env:VERSION `
             -Path "target/release/bundle/nsis/D25Desk_${env:VERSION}_x64-setup.exe"
@@ -241,19 +235,6 @@ jobs:
           ./scripts/Assert-Authenticode.ps1 -Mode $env:SIGNING_MODE `
             -ProductionThumbprint $env:PRODUCTION_THUMBPRINT -ReportDirectory sign/verification-installer -Path $setup
 
-      - name: Sign the final production installer for the updater
-        if: env.SIGNING_MODE == 'Production'
-        shell: pwsh
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: |
-          $setup = (Resolve-Path "target/release/bundle/nsis").Path + "/D25Desk_${env:VERSION}_x64-setup.exe"
-          Push-Location apps/settings
-          pnpm tauri signer sign --app-version $env:VERSION $setup
-          if ($LASTEXITCODE) { throw 'tauri signer sign failed' }
-          Pop-Location
-
       - name: Keep signing artifacts and diagnostics
         if: always() && env.SIGNING_MODE != '' && env.SIGNING_MODE != 'Unsigned'
         uses: actions/upload-artifact@v7
@@ -271,7 +252,7 @@ jobs:
         shell: pwsh
         run: |
           @'
-          SignPath test lane only. No draft release, latest.json or updater signature is produced.
+          SignPath test lane only. No public release is produced.
           Review the verification steps and the signpath-Test artifact, including signature-report.json.
           If a signature remains invalid, send its status/message and the signing request IDs to SignPath support.
           '@ >> $env:GITHUB_STEP_SUMMARY
@@ -312,7 +293,7 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/Assert-ReleaseAntivirus.ps1 -ReportDirectory antivirus-report -Path `
-            target/release/muelle-settings.exe,apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe,"target/release/bundle/nsis/D25Desk_${env:VERSION}_x64-setup.exe" `
+            target/release/d25desk-settings.exe,apps/settings/src-tauri/binaries/D25Desk-x86_64-pc-windows-msvc.exe,"target/release/bundle/nsis/D25Desk_${env:VERSION}_x64-setup.exe" `
             -DownloadPath "target/release/bundle/nsis/D25Desk_${env:VERSION}_x64-setup.exe" `
             -DownloadSource "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/D25Desk_${env:VERSION}_x64-setup.exe"
 
@@ -332,8 +313,8 @@ jobs:
           name: sbom
           path: sbom
 
-      # The updater manifest is optional until the updater signing key is
-      # configured. D25Desk-Setup.exe is the stable manual-download filename.
+      # Automatic updates are disabled. D25Desk-Setup.exe is the stable
+      # manual-download filename.
       - name: Prepare release files
         if: env.SIGNING_MODE != 'Test'
         shell: pwsh
@@ -343,30 +324,11 @@ jobs:
           }
           $nsis = 'target/release/bundle/nsis'
           $setup = "D25Desk_${env:VERSION}_x64-setup.exe"
-          $repo = "https://github.com/$env:GITHUB_REPOSITORY"
           New-Item -ItemType Directory -Force upload | Out-Null
           Copy-Item "$nsis/$setup" upload/
           Copy-Item "$nsis/$setup" upload/D25Desk-Setup.exe
           Copy-Item sbom/sbom.cdx.json "upload/D25Desk_${env:VERSION}_sbom.cdx.json"
-
-          if (Test-Path -LiteralPath "$nsis/$setup.sig") {
-            $signature = Get-Content "$nsis/$setup.sig" -Raw
-            $manifest = [ordered]@{
-              version   = $env:VERSION
-              notes     = "$repo/releases/tag/$env:GITHUB_REF_NAME"
-              pub_date  = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-              platforms = [ordered]@{
-                'windows-x86_64' = [ordered]@{
-                  signature = $signature.Trim()
-                  url       = "$repo/releases/download/$env:GITHUB_REF_NAME/$setup"
-                }
-              }
-            }
-            $manifest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM upload/latest.json
-            Copy-Item "$nsis/$setup.sig" upload/
-          } else {
-            Write-Host 'Updater signing key is not configured; this release has manual-download assets only.'
-          }
+          Write-Host 'Automatic updates are disabled; users install updates by downloading a release.'
 
           # The release text is this version's section of CHANGELOG.md (English
           # and Spanish), between its heading and the next one.

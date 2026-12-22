@@ -2,7 +2,7 @@
 
 use std::{env, fs, io};
 
-use muelle_shell::search_link;
+use d25desk_shell::search_link;
 use serde::Serialize;
 
 /// The argument that opens Settings at a section, followed by its name.
@@ -77,7 +77,7 @@ pub async fn clear_search_history() -> Result<(), String> {
         if search_link::is_running() {
             return Err("la búsqueda no responde".to_owned());
         }
-        let history = muelle_config::default_path().with_file_name("search-history.tsv");
+        let history = d25desk_config::default_path().with_file_name("search-history.tsv");
         match fs::remove_file(history) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error.to_string()),
             _ => Ok(()),

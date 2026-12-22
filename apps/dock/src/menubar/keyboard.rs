@@ -3,7 +3,7 @@
 
 use super::{Gfx, Island, MediaControl, MenuBar};
 use anyhow::Result;
-use muelle_search::input::{Edit, edit_key};
+use d25desk_search::input::{Edit, edit_key};
 use windows::Win32::{
     Foundation::HWND,
     UI::{
@@ -266,7 +266,7 @@ mod tests {
             unsafe { DefWindowProcW(hwnd, message, w, l) }
         }
         let module = unsafe { GetModuleHandleW(None)? };
-        let class = w!("Muelle.Music.Keyboard.Fixture");
+        let class = w!("D25Desk.Music.Keyboard.Fixture");
         anyhow::ensure!(
             unsafe {
                 RegisterClassW(&WNDCLASSW {
@@ -291,7 +291,7 @@ mod tests {
                         let _ = DestroyWindow(*window);
                     }
                     let _ = UnregisterClassW(
-                        w!("Muelle.Music.Keyboard.Fixture"),
+                        w!("D25Desk.Music.Keyboard.Fixture"),
                         Some(self.module.into()),
                     );
                     if restore {
@@ -310,7 +310,7 @@ mod tests {
                 CreateWindowExW(
                     WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
                     class,
-                    w!("Muelle keyboard fixture"),
+                    w!("D25Desk keyboard fixture"),
                     WS_POPUP,
                     -32000,
                     -32000,

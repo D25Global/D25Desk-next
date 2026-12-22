@@ -304,6 +304,7 @@
   "groupMinimize": "ছোট করা",
   "zoom": "জুম",
   "updatesNow": "এই সংস্করণ",
+  "updatesDisabled": "স্বয়ংক্রিয় আপডেট বন্ধ। রিলিজ ডাউনলোড করে ম্যানুয়ালি ইনস্টল করুন।",
   "shortcutsFolder": "শর্টকাট ফোল্ডার",
   "shortcutsFolderHint": "ডক থেকে ফোল্ডারের বিষয়বস্তু খুলুন।",
   "shortcutsFolderChoose": "বেছে নিন…",

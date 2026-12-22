@@ -56,7 +56,7 @@ el proceso, el reloj existente de la barra permite reiniciarlo.
 
 ### Diagnóstico de ausencias intermitentes
 
-`%LOCALAPPDATA%\D25Desk\muelle.log` registra el detector que falló o se recuperó,
+`%LOCALAPPDATA%\D25Desk\d25desk.log` registra el detector que falló o se recuperó,
 los vencimientos y la fase HID++ que no respondió. El proceso USB devuelve sus
 errores al coordinador en lugar de convertirlos en una lista vacía. Se identifica
 solo el VID:PID permitido; no se guardan rutas HID, números de serie, nombres ni
@@ -210,15 +210,15 @@ hardware para evitar lectores que interfieran con software del fabricante.
 ## Verificación
 
 ```powershell
-cargo test -p muelle -p muelle-shell -p muelle-config --locked
-cargo clippy -p muelle -p muelle-shell -p muelle-config --all-targets --locked -- -D warnings
-cargo build -p muelle --locked
-$env:MUELLE_ACCESSORY_TEST_EXE = 'C:\Users\USUARIO\.cargo-target\muelle\debug\D25Desk.exe'
-cargo test -p muelle --locked monitor_repeated_shutdown_and_timeout_are_bounded -- --ignored --test-threads=1
-cargo test -p muelle --locked usb_process_deadline_terminates_a_stalled_provider -- --ignored --test-threads=1
-cargo test -p muelle --locked accessory_indicators_render_without_controls_or_popups -- --ignored --test-threads=1
-cargo test -p muelle --locked accessory_opt_out_blocks_startup_resume_and_retry -- --ignored --test-threads=1
-cargo test -p muelle --locked long_requests_receive_short_or_long_replies_and_cancel_the_other_read -- --test-threads=1
+cargo test -p d25desk -p d25desk-shell -p d25desk-config --locked
+cargo clippy -p d25desk -p d25desk-shell -p d25desk-config --all-targets --locked -- -D warnings
+cargo build -p d25desk --locked
+$env:D25DESK_ACCESSORY_TEST_EXE = 'C:\Users\USUARIO\.cargo-target\d25desk\debug\D25Desk.exe'
+cargo test -p d25desk --locked monitor_repeated_shutdown_and_timeout_are_bounded -- --ignored --test-threads=1
+cargo test -p d25desk --locked usb_process_deadline_terminates_a_stalled_provider -- --ignored --test-threads=1
+cargo test -p d25desk --locked accessory_indicators_render_without_controls_or_popups -- --ignored --test-threads=1
+cargo test -p d25desk --locked accessory_opt_out_blocks_startup_resume_and_retry -- --ignored --test-threads=1
+cargo test -p d25desk --locked long_requests_receive_short_or_long_replies_and_cancel_the_other_read -- --test-threads=1
 ```
 
 Ajustar la variable al ejecutable de ese equipo. Las pruebas cubren protocolo por
@@ -305,7 +305,7 @@ La compilación optimizada del dock también terminó correctamente.
 Para ejecutar la prueba de filtro (solo metadatos):
 
 ```powershell
-cargo test -p muelle --locked accessory_usb_discovery_enumerates_allowlist -- --ignored --test-threads=1
+cargo test -p d25desk --locked accessory_usb_discovery_enumerates_allowlist -- --ignored --test-threads=1
 ```
 
 Reversión de este bloque: adaptadores `headsets.rs` y `headsets/`, sus perfiles y

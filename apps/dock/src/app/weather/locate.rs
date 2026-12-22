@@ -3,7 +3,7 @@
 //! Runs on a short-lived background EcoQoS worker only when weather is enabled
 //! in automatic mode with no saved coordinates yet. Never steals focus, never
 //! polls, and never infers location from IP addresses.
-use muelle_config::{Language, WeatherCity, WeatherLocation};
+use d25desk_config::{Language, WeatherCity, WeatherLocation};
 use serde::Deserialize;
 use std::{
     io::Read,
@@ -182,7 +182,7 @@ fn resolve_city(fix: WeatherLocation, language: Language) -> Option<WeatherCity>
         .retry(reqwest::retry::never())
         .connect_timeout(Duration::from_secs(2))
         .timeout(Duration::from_secs(5))
-        .user_agent(concat!("Muelle/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("D25Desk/", env!("CARGO_PKG_VERSION")))
         .build()
         .ok()?;
     let mut url =
@@ -271,7 +271,7 @@ pub(super) fn save_auto_location(path: &Path, fix: &LocatedFix) -> anyhow::Resul
         serde_json::to_value(fix.location)?,
     );
     patch.insert("weatherAutoCity".into(), serde_json::to_value(&fix.city)?);
-    muelle_config::update_preferences(path, patch)?;
+    d25desk_config::update_preferences(path, patch)?;
     Ok(())
 }
 
@@ -318,19 +318,19 @@ mod tests {
         }
         let unique = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "muelle-auto-location-{}-{unique}",
+            "d25desk-auto-location-{}-{unique}",
             std::process::id()
         ));
         std::fs::create_dir(&dir)?;
         let _guard = Folder(dir.clone());
         let path = dir.join("config.json");
-        let original = muelle_config::Config {
+        let original = d25desk_config::Config {
             weather: true,
             icon_size: 60,
             language: Language::Es,
             ..Default::default()
         };
-        muelle_config::save(&path, &original)?;
+        d25desk_config::save(&path, &original)?;
         let location = WeatherLocation::from_degrees(-13.63, -72.88, 1_750_000_000)
             .ok_or_else(|| anyhow::anyhow!("invalid location"))?;
         let city = WeatherCity::from_degrees("Abancay".into(), -13.63, -72.88);
@@ -342,7 +342,7 @@ mod tests {
             },
         )?;
         let loaded =
-            muelle_config::load(&path)?.ok_or_else(|| anyhow::anyhow!("missing saved config"))?;
+            d25desk_config::load(&path)?.ok_or_else(|| anyhow::anyhow!("missing saved config"))?;
         assert_eq!(loaded.icon_size, 60);
         assert_eq!(loaded.language, Language::Es);
         assert_eq!(loaded.weather_location, Some(location));

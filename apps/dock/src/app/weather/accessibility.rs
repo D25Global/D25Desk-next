@@ -10,21 +10,21 @@ impl App {
         let items = items(&data, context.language);
         let r = context.anchor;
         let (anchor, placement) = match context.edge {
-            muelle_core::frame::DockEdge::Bottom => (
+            d25desk_core::frame::DockEdge::Bottom => (
                 POINT {
                     x: (r.left + r.right) / 2,
                     y: r.top,
                 },
                 menu::Placement::Above,
             ),
-            muelle_core::frame::DockEdge::Left => (
+            d25desk_core::frame::DockEdge::Left => (
                 POINT {
                     x: r.right,
                     y: (r.top + r.bottom) / 2,
                 },
                 menu::Placement::Right,
             ),
-            muelle_core::frame::DockEdge::Right => (
+            d25desk_core::frame::DockEdge::Right => (
                 POINT {
                     x: r.left,
                     y: (r.top + r.bottom) / 2,
@@ -43,7 +43,7 @@ impl App {
     }
 }
 
-fn items(data: &weather::popup::data::Data, language: muelle_config::Language) -> Vec<MenuItem> {
+fn items(data: &weather::popup::data::Data, language: d25desk_config::Language) -> Vec<MenuItem> {
     let t = weather::text::text(language);
     let words = weather::popup::text::text(language);
     let mut lines = vec![format!(
@@ -81,7 +81,7 @@ fn items(data: &weather::popup::data::Data, language: muelle_config::Language) -
     items.extend([
         MenuItem::Separator,
         MenuItem::action(SETTINGS, t.settings),
-        MenuItem::action(SOURCE, muelle_weather::ATTRIBUTION),
+        MenuItem::action(SOURCE, d25desk_weather::ATTRIBUTION),
     ]);
     items
 }
@@ -93,19 +93,19 @@ mod tests {
     #[test]
     fn native_forecast_rows_are_keyboard_reachable_and_have_no_side_effect_commands() -> Result<()>
     {
-        let forecast = muelle_weather::decode(include_bytes!(
-            "../../../../../crates/muelle-weather/tests/forecast.json"
+        let forecast = d25desk_weather::decode(include_bytes!(
+            "../../../../../crates/d25desk-weather/tests/forecast.json"
         ))?;
         let data = Data::new(
             Some(&forecast),
-            muelle_config::Language::Es,
+            d25desk_config::Language::Es,
             forecast.current.time,
             Status {
                 has_location: true,
                 ..Default::default()
             },
         );
-        let rows = items(&data, muelle_config::Language::Es);
+        let rows = items(&data, d25desk_config::Language::Es);
         let mut info = 0;
         for row in rows {
             if let MenuItem::Action {

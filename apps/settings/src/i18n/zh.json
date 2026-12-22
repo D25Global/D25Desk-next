@@ -304,6 +304,7 @@
   "groupMinimize": "最小化",
   "zoom": "缩放",
   "updatesNow": "当前版本",
+  "updatesDisabled": "自动更新已停用。请手动下载并安装发布版本。",
   "shortcutsFolder": "快捷方式文件夹",
   "shortcutsFolderHint": "从程序坞打开文件夹内容。",
   "shortcutsFolderChoose": "选择…",

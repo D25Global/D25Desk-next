@@ -304,6 +304,7 @@
   "groupMinimize": "छोटा करना",
   "zoom": "ज़ूम",
   "updatesNow": "यह संस्करण",
+  "updatesDisabled": "स्वचालित अपडेट बंद हैं। रिलीज़ को मैन्युअल रूप से डाउनलोड और इंस्टॉल करें।",
   "shortcutsFolder": "शॉर्टकट फ़ोल्डर",
   "shortcutsFolderHint": "डॉक से किसी फ़ोल्डर की सामग्री खोलें।",
   "shortcutsFolderChoose": "चुनें…",

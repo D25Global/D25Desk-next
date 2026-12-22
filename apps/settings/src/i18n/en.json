@@ -304,6 +304,7 @@
   "groupMinimize": "Minimizing",
   "zoom": "Zoom",
   "updatesNow": "This version",
+  "updatesDisabled": "Automatic updates are disabled. Download and install releases manually.",
   "shortcutsFolder": "Shortcuts folder",
   "shortcutsFolderHint": "Open a folder's contents from the Dock.",
   "shortcutsFolderChoose": "Choose…",

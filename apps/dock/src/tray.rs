@@ -11,7 +11,7 @@ pub fn registry_path() -> windows::core::PCWSTR {
     registry::PATH
 }
 
-use muelle_shell::icons::IconImage;
+use d25desk_shell::icons::IconImage;
 use std::{
     collections::HashMap,
     sync::{
@@ -203,7 +203,7 @@ impl Watch {
                                 && id == record.id
                                 && let Err(error) = native::Client::invoke(button, context)
                             {
-                                muelle_shell::log::line(&format!(
+                                d25desk_shell::log::line(&format!(
                                     "bandeja: acción no disponible ({:?})",
                                     error.code()
                                 ));

@@ -13,7 +13,7 @@ use super::{
     workout::{self, Workout},
 };
 use anyhow::Result;
-use muelle_shell::icons::IconImage;
+use d25desk_shell::icons::IconImage;
 #[path = "companion/playback.rs"]
 mod playback;
 use playback::Playback;
@@ -81,7 +81,7 @@ static TRACKING: AtomicIsize = AtomicIsize::new(0);
 /// hover and click make it react. While it walks or hops away it is hidden.
 fn create_hit_window(owner: Option<HWND>) -> Result<HWND> {
     static CLASS: std::sync::OnceLock<()> = std::sync::OnceLock::new();
-    let class = w!("MuelleMascotHit");
+    let class = w!("D25DeskMascotHit");
     // SAFETY: The class is registered once; the window is destroyed with
     // its companion.
     unsafe {
@@ -910,7 +910,7 @@ mod tests {
     #[test]
     #[ignore = "Offscreen test-owned companion windows only; no input or system setting changes"]
     fn native_companions_greet_walk_visit_the_bar_and_release_their_windows() -> Result<()> {
-        use muelle_core::frame::DockEdge;
+        use d25desk_core::frame::DockEdge;
         use windows::Win32::{
             System::WinRT::{
                 CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT,

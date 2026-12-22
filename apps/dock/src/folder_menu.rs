@@ -5,8 +5,8 @@
 
 use std::{cell::RefCell, ffi::c_void, ptr};
 
-use muelle_config::FolderSort;
-use muelle_shell::{
+use d25desk_config::FolderSort;
+use d25desk_shell::{
     folder::{self, FolderItem},
     icons::IconImage,
     system,

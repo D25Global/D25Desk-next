@@ -1,6 +1,6 @@
 //! The optional custom mascot, rendered from the six supplied portrait poses.
 
-use muelle_shell::icons::IconImage;
+use d25desk_shell::icons::IconImage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pose {

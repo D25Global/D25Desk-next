@@ -86,7 +86,7 @@ pub(super) const TEXT: Strings = Strings {
     remove_from_dock: "&Убрать из Dock",
     system_about: "Об этом ПК",
     system_windows_settings: "Параметры Windows…",
-    system_muelle_settings: "Параметры D25Desk…",
+    system_d25desk_settings: "Параметры D25Desk…",
     system_force_quit_app: "Принудительно закрыть {app}…",
     system_force_quit: "Принудительное завершение…",
     system_no_apps: "Нет открытых приложений",

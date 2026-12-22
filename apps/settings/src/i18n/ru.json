@@ -304,6 +304,7 @@
   "groupMinimize": "Сворачивание",
   "zoom": "Увеличение",
   "updatesNow": "Эта версия",
+  "updatesDisabled": "Автоматические обновления отключены. Скачивайте и устанавливайте релизы вручную.",
   "shortcutsFolder": "Папка",
   "shortcutsFolderHint": "Открыть содержимое папки из док-панели.",
   "shortcutsFolderChoose": "Выбрать…",

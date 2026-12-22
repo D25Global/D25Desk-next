@@ -1,4 +1,4 @@
-//! Muelle settings: a separate process that exists only while its window is
+//! D25Desk settings: a separate process that exists only while its window is
 //! open. It edits the configuration file and tells the dock to reload it.
 //!
 //! With `--update` it opens no window: the dock starts it that way once a
@@ -15,13 +15,12 @@ mod weather;
 mod weather_cities;
 mod weather_locality;
 
-use std::{env, io, path::PathBuf, process::Command, sync::Mutex, time::Duration};
+use std::{env, io, path::PathBuf, process::Command};
 
-use muelle_config::Config;
-use muelle_shell::{autostart, dock_link, launcher};
+use d25desk_config::Config;
+use d25desk_shell::{autostart, dock_link, launcher};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder};
-use tauri_plugin_updater::{Update, UpdaterExt};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 
 /// The dock is installed next to this app.
 fn dock_exe() -> io::Result<PathBuf> {
@@ -30,13 +29,13 @@ fn dock_exe() -> io::Result<PathBuf> {
 
 #[tauri::command]
 fn get_config() -> Config {
-    muelle_config::load(&muelle_config::default_path())
+    d25desk_config::load(&d25desk_config::default_path())
         .ok()
         .flatten()
         .unwrap_or_default()
 }
 
-/// Writes a front-end failure to `muelle.log`, so problems the window
+/// Writes a front-end failure to `d25desk.log`, so problems the window
 /// recovers from quietly still leave a trace for bug reports. Input is
 /// trimmed and kept to one line: the log must not grow from a runaway caller.
 #[tauri::command]
@@ -47,14 +46,14 @@ fn log_frontend_error(context: String, message: String) {
             .take(limit)
             .collect()
     };
-    muelle_shell::log::line(&format!(
+    d25desk_shell::log::line(&format!(
         "settings: {}: {}",
         one_line(&context, 80),
         one_line(&message, 400)
     ));
 }
 
-/// The defaults live in `muelle-config`; the window asks for them to reset.
+/// The defaults live in `d25desk-config`; the window asks for them to reset.
 #[tauri::command]
 fn default_config() -> Config {
     Config::default()
@@ -68,9 +67,9 @@ async fn set_config(
     tauri::async_runtime::spawn_blocking(move || {
         let preview_mascot =
             preview_mascot.unwrap_or(false) && patch.contains_key("mascotCharacter");
-        let config = muelle_config::update_preferences(&muelle_config::default_path(), patch)
+        let config = d25desk_config::update_preferences(&d25desk_config::default_path(), patch)
             .map_err(|error| {
-                muelle_shell::log::line(&format!("guardar ajustes: {error}"));
+                d25desk_shell::log::line(&format!("guardar ajustes: {error}"));
                 error.to_string()
             })?;
         dock_link::notify_config_changed_with_preview(preview_mascot);
@@ -101,8 +100,8 @@ struct DisplayChoice {
 #[tauri::command]
 async fn windows_preferences() -> Result<WindowsPreferences, String> {
     tauri::async_runtime::spawn_blocking(|| WindowsPreferences {
-        animations: muelle_shell::system::animations_enabled(),
-        displays: muelle_shell::system::displays::connected()
+        animations: d25desk_shell::system::animations_enabled(),
+        displays: d25desk_shell::system::displays::connected()
             .into_iter()
             .map(|display| DisplayChoice {
                 id: display.id,
@@ -121,7 +120,7 @@ async fn windows_preferences() -> Result<WindowsPreferences, String> {
 /// Windows 11, "Show animations in Windows" on Windows 10.
 #[tauri::command]
 fn open_animation_settings() -> Result<(), String> {
-    let page = if muelle_shell::system::is_windows_11() {
+    let page = if d25desk_shell::system::is_windows_11() {
         "ms-settings:easeofaccess-visualeffects"
     } else {
         "ms-settings:easeofaccess-display"
@@ -142,7 +141,7 @@ async fn pick_folder(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        muelle_shell::folder::pick(owner, current.as_deref())
+        d25desk_shell::folder::pick(owner, current.as_deref())
     })
     .await
     .map_err(|error| error.to_string())
@@ -162,7 +161,7 @@ async fn pick_clock_target(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        muelle_shell::folder::pick_file(owner, current.as_deref(), &apps, &all)
+        d25desk_shell::folder::pick_file(owner, current.as_deref(), &apps, &all)
     })
     .await
     .map_err(|error| error.to_string())
@@ -174,7 +173,7 @@ async fn get_autostart() -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || {
         Ok(
             autostart::enabled_for(&dock.to_string_lossy()).unwrap_or_else(|error| {
-                muelle_shell::log::line(&format!(
+                d25desk_shell::log::line(&format!(
                     "no se pudo consultar el inicio automático: {error}"
                 ));
                 // The cached choice still lets Settings open if the scheduler
@@ -198,68 +197,11 @@ async fn set_autostart(enabled: bool) -> Result<(), String> {
     .map_err(|error| error.to_string())?
 }
 
-/// The update found by the last check, kept until the user installs it.
-#[derive(Default)]
-struct PendingUpdate(Mutex<Option<Update>>);
-
-/// Asks GitHub Releases for a newer version; returns it, if any. Only runs
-/// while Settings is open: the dock itself never touches the network.
-#[tauri::command]
-async fn check_update(
-    app: tauri::AppHandle,
-    pending: State<'_, PendingUpdate>,
-) -> Result<Option<UpdateInfo>, String> {
-    let update = app
-        .updater()
-        .map_err(|error| error.to_string())?
-        .check()
-        .await
-        .map_err(|error| error.to_string())?;
-    let info = update.as_ref().map(|update| UpdateInfo {
-        version: update.version.clone(),
-        notes: update.body.clone().filter(|notes| is_release_page(notes)),
-    });
-    *pending.0.lock().map_err(|error| error.to_string())? = update;
-    Ok(info)
-}
-
-/// What the window shows about an available update.
-#[derive(Serialize)]
-struct UpdateInfo {
-    version: String,
-    /// The release page, when the manifest points at one.
-    notes: Option<String>,
-}
-
-/// Download progress, sent to the window as `update-progress`.
-#[derive(Clone, Serialize)]
-struct Progress {
-    downloaded: u64,
-    total: Option<u64>,
-}
-
-const RELEASES: &str = "https://github.com/crafter-station/Muelle/releases/";
-
-/// The update manifest is not signed (only the installer is), so the only
-/// link it may open is a release page of this repository.
-fn is_release_page(url: &str) -> bool {
-    url.starts_with(RELEASES) && !url.contains(char::is_whitespace)
-}
-
-#[tauri::command]
-fn open_release_notes(url: String) -> Result<(), String> {
-    if !is_release_page(&url) {
-        return Err("enlace no permitido".into());
-    }
-    launcher::open(&url).map_err(|error| error.to_string())
-}
-
 /// A fixed destination: this command cannot launch arbitrary frontend input.
 #[tauri::command]
 async fn open_repository() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        launcher::open("https://github.com/crafter-station/Muelle")
-            .map_err(|error| error.to_string())
+        launcher::open("https://github.com/D25Global/D25Desk").map_err(|error| error.to_string())
     })
     .await
     .map_err(|error| error.to_string())?
@@ -270,7 +212,7 @@ async fn open_repository() -> Result<(), String> {
 async fn wallpaper_preview(window: tauri::WebviewWindow) -> Option<String> {
     let hwnd = window.hwnd().ok()?.0 as isize;
     tauri::async_runtime::spawn_blocking(move || {
-        data_uri(muelle_shell::imagery::wallpaper_preview(hwnd)?)
+        data_uri(d25desk_shell::imagery::wallpaper_preview(hwnd)?)
     })
     .await
     .ok()
@@ -278,7 +220,7 @@ async fn wallpaper_preview(window: tauri::WebviewWindow) -> Option<String> {
 }
 
 /// A picture as a data URI, which the window may show.
-fn data_uri(image: muelle_shell::icons::IconImage) -> Option<String> {
+fn data_uri(image: d25desk_shell::icons::IconImage) -> Option<String> {
     use base64::Engine;
     let mut rgba = image.bgra;
     for pixel in rgba.as_chunks_mut::<4>().0 {
@@ -319,10 +261,10 @@ async fn pick_menu_icon(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(picked) = muelle_shell::folder::pick_image(owner, &images) else {
+        let Some(picked) = d25desk_shell::folder::pick_image(owner, &images) else {
             return Ok(None);
         };
-        muelle_shell::menu_icon::import(
+        d25desk_shell::menu_icon::import(
             std::path::Path::new(&picked),
             current.as_deref().map(std::path::Path::new),
         )
@@ -337,69 +279,11 @@ async fn pick_menu_icon(
 #[tauri::command]
 async fn menu_icon_preview(path: String) -> Option<String> {
     tauri::async_runtime::spawn_blocking(move || {
-        data_uri(muelle_shell::menu_icon::load(std::path::Path::new(&path), 64).ok()?)
+        data_uri(d25desk_shell::menu_icon::load(std::path::Path::new(&path), 64).ok()?)
     })
     .await
     .ok()
     .flatten()
-}
-
-/// Downloads the signed installer and runs it; the installer stops the dock,
-/// replaces both apps and starts the dock again. This process exits.
-#[tauri::command]
-async fn install_update(
-    app: tauri::AppHandle,
-    pending: State<'_, PendingUpdate>,
-) -> Result<(), String> {
-    // Cloned, not taken: if the download fails the user can try again.
-    let update = pending
-        .0
-        .lock()
-        .map_err(|error| error.to_string())?
-        .clone()
-        .ok_or("no hay ninguna actualización pendiente")?;
-    let mut downloaded = 0u64;
-    update
-        .download_and_install(
-            |chunk, total| {
-                downloaded += chunk as u64;
-                let _ = app.emit("update-progress", Progress { downloaded, total });
-            },
-            || {},
-        )
-        .await
-        .map_err(|error| error.to_string())
-}
-
-/// The argument the dock starts this app with for a background update.
-const UPDATE_ARG: &str = "--update";
-
-/// Checks for a newer version and installs it without asking, as the user
-/// chose in Settings; the installer stops and restarts the dock. Exits when
-/// there is nothing to do or anything fails: the next try is tomorrow.
-async fn update_in_background(app: AppHandle) {
-    let config = get_config();
-    let allowed = config.check_updates && config.auto_update;
-    let found = match app.updater_builder().timeout(Duration::from_secs(60)) {
-        // The installer starts the dock again; this app need not come back.
-        builder if allowed => match builder.restart_after_install(false).build() {
-            Ok(updater) => updater.check().await.ok().flatten(),
-            Err(_) => None,
-        },
-        _ => None,
-    };
-    // Opening Settings meanwhile lands in this process (single instance):
-    // then it stays as the user's Settings, which shows the update itself,
-    // and installing must not close it under them.
-    let window_opened = || app.get_webview_window("main").is_some();
-    if let Some(update) = found.filter(|_| !window_opened())
-        && let Err(error) = update.download_and_install(|_, _| {}, || {}).await
-    {
-        eprintln!("muelle-settings: actualización: {error}");
-    }
-    if !window_opened() {
-        app.exit(0);
-    }
 }
 
 /// Opens the Settings window, or brings it forward if it is open.
@@ -419,7 +303,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
         Ok(window) => {
             if let Some((x, y)) = point
                 && let Some(monitor) =
-                    muelle_shell::system::monitor_at(windows::Win32::Foundation::POINT { x, y })
+                    d25desk_shell::system::monitor_at(windows::Win32::Foundation::POINT { x, y })
             {
                 // Move while hidden; querying again accommodates a DPI change.
                 for _ in 0..2 {
@@ -430,7 +314,9 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
                         let y = monitor.work_top + ((height - size.height as i32) / 2).max(0);
                         if let Err(error) = window.set_position(tauri::PhysicalPosition::new(x, y))
                         {
-                            muelle_shell::log::line(&format!("settings: colocar ventana: {error}"));
+                            d25desk_shell::log::line(&format!(
+                                "settings: colocar ventana: {error}"
+                            ));
                             break;
                         }
                     }
@@ -439,57 +325,48 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             let _ = window.show();
             let _ = window.set_focus();
         }
-        Err(error) => eprintln!("muelle-settings: {error}"),
+        Err(error) => eprintln!("d25desk-settings: {error}"),
     }
 }
 
 fn main() {
-    muelle_config::migrate_legacy_folder();
-    let background = env::args().any(|arg| arg == UPDATE_ARG);
+    if let Err(error) = d25desk_config::migrate_legacy_folders() {
+        d25desk_shell::log::line(&format!("migrate legacy data: {error}"));
+        return;
+    }
     // The Start menu entry opens this app: it also brings back a dock the user quit.
-    if !background
-        && !dock_link::is_running()
+    if !dock_link::is_running()
         && let Err(error) = dock_exe().and_then(|dock| Command::new(dock).spawn())
     {
-        eprintln!("muelle-settings: no se pudo abrir el dock: {error}");
+        eprintln!("d25desk-settings: no se pudo abrir el dock: {error}");
     }
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
             let section = search::section_from(args.iter().cloned());
-            // The open window checks for updates itself; a background update
-            // started meanwhile has nothing to do.
-            if !args.iter().any(|arg| arg == UPDATE_ARG) {
-                let weather = args.iter().any(|arg| arg == navigation::WEATHER_ARG);
-                if weather {
-                    app.state::<navigation::Navigation>().request_weather();
-                }
-                show_window(app, navigation::display_point(&args));
-                // A window just opened reads the section for itself.
-                if let Some(section) = section {
-                    let _ = app.emit("show-section", section);
-                }
-                if weather {
-                    let _ = app.emit(navigation::EVENT, ());
-                }
+            let weather = args.iter().any(|arg| arg == navigation::WEATHER_ARG);
+            if weather {
+                app.state::<navigation::Navigation>().request_weather();
+            }
+            show_window(app, navigation::display_point(&args));
+            // A window just opened reads the section for itself.
+            if let Some(section) = section {
+                let _ = app.emit("show-section", section);
+            }
+            if weather {
+                let _ = app.emit(navigation::EVENT, ());
             }
         }))
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(PendingUpdate::default())
         .manage(navigation::Navigation::new(
             env::args().any(|arg| arg == navigation::WEATHER_ARG),
         ))
         .manage(weather::LocationRequest::default())
         .manage(weather_cities::CitySearch::default())
-        .setup(move |app| {
-            if background {
-                tauri::async_runtime::spawn(update_in_background(app.handle().clone()));
-            } else {
-                show_window(
-                    app.handle(),
-                    navigation::display_point(&env::args().collect::<Vec<_>>()),
-                );
-            }
+        .setup(|app| {
+            show_window(
+                app.handle(),
+                navigation::display_point(&env::args().collect::<Vec<_>>()),
+            );
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -506,9 +383,6 @@ fn main() {
             pick_clock_target,
             pick_menu_icon,
             menu_icon_preview,
-            check_update,
-            install_update,
-            open_release_notes,
             open_repository,
             diagnostics::diagnostics,
             diagnostics::import_settings,
@@ -530,6 +404,6 @@ fn main() {
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
-        eprintln!("muelle-settings: {error}");
+        eprintln!("d25desk-settings: {error}");
     }
 }

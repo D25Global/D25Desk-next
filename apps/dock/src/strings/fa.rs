@@ -82,7 +82,7 @@ pub(super) const TEXT: Strings = Strings {
     remove_from_dock: "&حذف از داک",
     system_about: "دربارهٔ این کامپیوتر",
     system_windows_settings: "تنظیمات Windows…",
-    system_muelle_settings: "تنظیمات D25Desk…",
+    system_d25desk_settings: "تنظیمات D25Desk…",
     system_force_quit_app: "خروج اجباری {app}…",
     system_force_quit: "خروج اجباری…",
     system_no_apps: "هیچ برنامه‌ای باز نیست",

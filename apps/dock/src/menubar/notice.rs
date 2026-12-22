@@ -104,7 +104,7 @@ impl MenuBar {
         };
         match button {
             NoticeButton::Open if notice.window != 0 => {
-                muelle_shell::launcher::activate(&[notice.window]);
+                d25desk_shell::launcher::activate(&[notice.window]);
             }
             NoticeButton::Open => {}
         }

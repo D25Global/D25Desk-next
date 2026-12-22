@@ -10,7 +10,7 @@ use std::{
 };
 
 use anyhow::Result;
-use muelle_shell::{
+use d25desk_shell::{
     browser_profiles,
     end_task::PreparedEndTask,
     icon_cache::IconCache,
@@ -42,7 +42,7 @@ use super::{App, MENU_TITLE_CHARS, Outside, preferences::explorer_id, shorten};
 
 const ABOUT: u32 = 1;
 const WINDOWS_SETTINGS: u32 = 2;
-const MUELLE_SETTINGS: u32 = 3;
+const D25DESK_SETTINGS: u32 = 3;
 const FORCE_FRONT: u32 = 6;
 const FORCE: u32 = 7;
 const TASK_MANAGER: u32 = 8;
@@ -107,14 +107,14 @@ impl Act {
             Self::ShutDown => session::shut_down(),
             Self::ForceQuit(_, target) => {
                 if let Err(error) = target.terminate() {
-                    muelle_shell::log::line(&format!("forzar salida: {error}"));
+                    d25desk_shell::log::line(&format!("forzar salida: {error}"));
                     shell_work::notify_end_task_failed();
                 }
                 return;
             }
         };
         if let Err(error) = done {
-            muelle_shell::log::line(&format!("menú del sistema: {error}"));
+            d25desk_shell::log::line(&format!("menú del sistema: {error}"));
             shell_work::notify_not_started();
         }
     }
@@ -123,7 +123,7 @@ impl Act {
     /// question nor sleeping may hold up the dock.
     fn perform(self) {
         let started = thread::Builder::new()
-            .name("muelle-system".into())
+            .name("d25desk-system".into())
             .spawn(move || {
                 if let Some(question) = self.question() {
                     if ASKING.swap(true, Ordering::SeqCst) {
@@ -138,7 +138,7 @@ impl Act {
                 self.run();
             });
         if let Err(error) = started {
-            muelle_shell::log::line(&format!("menú del sistema: {error}"));
+            d25desk_shell::log::line(&format!("menú del sistema: {error}"));
             shell_work::notify_not_started();
         }
     }
@@ -217,7 +217,7 @@ fn main_items(front: Option<&str>) -> Vec<MenuItem> {
         MenuItem::action(ABOUT, text.system_about),
         MenuItem::Separator,
         MenuItem::action(WINDOWS_SETTINGS, text.system_windows_settings),
-        MenuItem::action(MUELLE_SETTINGS, text.system_muelle_settings),
+        MenuItem::action(D25DESK_SETTINGS, text.system_d25desk_settings),
         MenuItem::Separator,
     ];
     if let Some(name) = front {
@@ -285,7 +285,7 @@ pub(crate) fn show(request: Request, owner: HWND) -> Option<Outside> {
     match below(&main_items(front_name))? {
         ABOUT => return open("ms-settings:about"),
         WINDOWS_SETTINGS => return open("ms-settings:"),
-        MUELLE_SETTINGS => {
+        D25DESK_SETTINGS => {
             return Some(Outside::OpenSettings {
                 page: crate::shell_work::SettingsPage::Any,
                 point: anchor,
