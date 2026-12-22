@@ -180,12 +180,9 @@ mod tests {
             Language::Ko,
             Language::Fa,
         ] {
-            let prompt = prompt_texts(language, "v0.1.45")
-                .map(|(title, message)| {
-                    !title.is_empty()
-                        && message.contains("v0.1.45")
-                        && !message.contains("{version}")
-                });
+            let prompt = prompt_texts(language, "v0.1.45").map(|(title, message)| {
+                !title.is_empty() && message.contains("v0.1.45") && !message.contains("{version}")
+            });
             assert_eq!(prompt, Ok(true));
         }
     }
