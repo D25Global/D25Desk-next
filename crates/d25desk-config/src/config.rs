@@ -11,7 +11,11 @@ use crate::{
     WeatherLocation, WeatherLocationMode, WeatherStyle, WeatherTemperatureUnit, WindowPreviews,
 };
 
-pub const CURRENT_VERSION: u32 = 1;
+pub const CURRENT_VERSION: u32 = 2;
+
+fn legacy_config_version() -> u32 {
+    0
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -41,6 +45,7 @@ pub enum Language {
 #[serde(default)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
+    #[serde(default = "legacy_config_version")]
     pub version: u32,
     /// Pinned items in dock order: apps, and the ids of `groups`.
     pub pinned: Vec<String>,
@@ -281,11 +286,9 @@ pub struct Config {
     /// The mascot also suggests a break after 90 minutes of work without a
     /// pause. Off by default: a reminder is only welcome when asked for.
     pub mascot_break_reminder: bool,
-    /// Retained to read older configurations. D25Desk updates remain disabled
-    /// until release signing is configured.
+    /// Check once a day for a newer published release and prompt to open its
+    /// download page; updates are never installed automatically.
     pub check_updates: bool,
-    /// Retained to read older configurations; automatic updates are disabled.
-    pub auto_update: bool,
     pub language: Language,
     /// The look of the dock, the menu bar and their menus and panels.
     /// `Auto` (the default) follows Windows' light or dark mode.
@@ -398,8 +401,10 @@ impl Config {
                 (id, color)
             })
             .collect();
-        self.check_updates = false;
-        self.auto_update = false;
+        if self.version < CURRENT_VERSION {
+            self.check_updates = true;
+        }
+        self.version = CURRENT_VERSION;
         self.mascot_sleep_minutes = self.mascot_sleep_minutes.clamp(5, 60);
         self.icon_size = self.icon_size.clamp(ICON_SIZE_RANGE.0, ICON_SIZE_RANGE.1);
         self.icon_tile_scale = self
@@ -648,8 +653,7 @@ impl Default for Config {
             mascot_sleep_minutes: 5,
             mascot_reaction_level: MascotReactionLevel::Normal,
             mascot_break_reminder: false,
-            check_updates: false,
-            auto_update: false,
+            check_updates: true,
             language: Language::Auto,
             appearance: Appearance::Auto,
             menu_bar_appearance: None,

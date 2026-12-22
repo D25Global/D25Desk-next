@@ -4,6 +4,7 @@
 # Usage:
 #   ./scripts/New-Release.ps1 0.1.35            # bump, verify, commit, tag, push
 #   ./scripts/New-Release.ps1 0.1.35 -DryRun    # validate and preview without git writes
+#   ./scripts/New-Release.ps1 0.1.35 -AtomicPush # atomically push the branch and tag
 #   ./scripts/New-Release.ps1 0.1.35 -Publish   # verify draft assets and publish after confirmation
 [CmdletBinding()]
 param(
@@ -12,6 +13,7 @@ param(
     [switch]$DryRun,
     [switch]$SkipChecks,
     [switch]$AllowBranch,
+    [switch]$AtomicPush,
     [string]$Remote = 'origin',
     [string]$RepoRoot = ''
 )
@@ -116,7 +118,7 @@ function Assert-DraftReleaseReady {
         'latest.json'
     ) | Where-Object { $present -ccontains $_ }
     if ($disabledUpdateAssets.Count -gt 0) {
-        throw "Automatic updates are disabled; draft release $($Release.tagName) must not include updater assets."
+        throw "The in-app updater is not configured; draft release $($Release.tagName) must not include updater assets."
     }
     $productionSigned = [string]$Release.body -match '(?m)^\*\*Code signing:\*\* Production Authenticode signatures verified\.$'
     $unsignedDisclosed = [string]$Release.body -match '(?m)^\*\*Code signing:\*\* UNSIGNED; Windows may show a SmartScreen warning\.$'
@@ -231,6 +233,7 @@ function Start-Release {
         [string]$RemoteName,
         [switch]$AllowAnyBranch,
         [switch]$SkipLocalChecks,
+        [switch]$UseAtomicPush,
         [switch]$PreviewOnly
     )
     $tag = "v$ReleaseVersion"
@@ -309,7 +312,10 @@ function Start-Release {
     }
 
     Invoke-Checked -FilePath 'git' -Arguments @('-C', $Root, 'tag', '-a', $tag, '-m', "D25Desk $tag")
-    Invoke-Checked -FilePath 'git' -Arguments @('-C', $Root, 'push', $RemoteName, $branch, $tag)
+    $pushArguments = @('-C', $Root, 'push')
+    if ($UseAtomicPush) { $pushArguments += '--atomic' }
+    $pushArguments += @($RemoteName, $branch, $tag)
+    Invoke-Checked -FilePath 'git' -Arguments $pushArguments
 
     Write-Host ""
     Write-Host "Pushed $branch and tag $tag to $RemoteName." -ForegroundColor Green
@@ -329,6 +335,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         Publish-DraftRelease -ReleaseVersion $normalizedVersion -Root $resolvedRoot -PreviewOnly:$DryRun
     } else {
         Start-Release -ReleaseVersion $normalizedVersion -Root $resolvedRoot -RemoteName $Remote `
-            -AllowAnyBranch:$AllowBranch -SkipLocalChecks:$SkipChecks -PreviewOnly:$DryRun
+                -AllowAnyBranch:$AllowBranch -SkipLocalChecks:$SkipChecks `
+                -UseAtomicPush:$AtomicPush -PreviewOnly:$DryRun
     }
 }

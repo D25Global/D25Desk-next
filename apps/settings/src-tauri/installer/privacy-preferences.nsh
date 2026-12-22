@@ -25,7 +25,7 @@ Function D25DeskApplyPrivacyPreferences
     Goto privacy_save_failed
   ${EndIf}
   ; ASCII is also UTF-8. All other fields retain Config's normal defaults.
-  StrCpy $3 '{"checkUpdates":false,"aiUsage":false,"weather":false}'
+  StrCpy $3 '{"checkUpdates":true,"aiUsage":false,"weather":false}'
   StrLen $4 $3
   System::Call 'kernel32::WriteFile(p r1, m r3, i r4, *i .r2, p 0) i.r5'
   ${If} $5 <> 0

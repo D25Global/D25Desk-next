@@ -1360,6 +1360,13 @@ export function App() {
                 </Row>
               </Card>
               <Card title={t.updates}>
+                <Row icon={<SettingIcon name="updates" />} label={t.checkUpdates} hint={t.checkUpdatesHint}>
+                  <Toggle
+                    label={t.checkUpdates}
+                    checked={config.checkUpdates}
+                    onChange={(checkUpdates) => update({ checkUpdates })}
+                  />
+                </Row>
                 <Row icon={<SettingIcon name="updates" />} label={t.updatesNow} hint={t.updatesDisabled}>
                   <span>{version ? `v${version}` : "—"}</span>
                 </Row>

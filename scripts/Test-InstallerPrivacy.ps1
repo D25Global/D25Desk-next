@@ -18,7 +18,8 @@ $root = Join-Path ([IO.Path]::GetTempPath()) ('d25desk-privacy-test-' + [guid]::
 New-Item -ItemType Directory -Path (Join-Path $root 'existing') -Force | Out-Null
 $existing = Join-Path $root 'existing/config.json'
 $original = '{"checkUpdates":true,"aiUsage":true,"language":"es","custom":"conservar"}'
-Set-Content -LiteralPath $existing -Value $original -Encoding utf8NoBOM -NoNewline
+$utf8 = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false
+[IO.File]::WriteAllText($existing, $original, $utf8)
 Set-Content -LiteralPath (Join-Path $root 'blocked') -Value 'not a directory' -Encoding ascii
 try {
     $fixture = @'
@@ -65,7 +66,7 @@ SectionEnd
     $fixture = $fixture.Replace('__PREFERENCES__', (Join-Path $installer 'privacy-preferences.nsh')).
         Replace('__PAGE__', (Join-Path $installer 'privacy-page.nsh')).Replace('__OUTPUT__', $binary).Replace('__ROOT__', $root)
     $source = Join-Path $root 'fixture.nsi'
-    Set-Content -LiteralPath $source -Value $fixture -Encoding utf8NoBOM
+    [IO.File]::WriteAllText($source, $fixture, $utf8)
     & $compiler /V2 $source
     if ($LASTEXITCODE) { throw 'Privacy installer UI/fixture compilation failed.' }
     $process = Start-Process -FilePath $binary -WindowStyle Hidden -PassThru
@@ -76,10 +77,10 @@ SectionEnd
     }
     if ($process.ExitCode) { throw "Privacy preference persistence failed (exit $($process.ExitCode))." }
     $fresh = Get-Content (Join-Path $root 'fresh/config.json') -Raw | ConvertFrom-Json
-    if ($fresh.checkUpdates -ne $false -or $fresh.aiUsage -ne $false -or $fresh.weather -ne $false) { throw 'Fresh configuration did not disable optional background connections.' }
+    if ($fresh.checkUpdates -ne $true -or $fresh.aiUsage -ne $false -or $fresh.weather -ne $false) { throw 'Fresh configuration did not enable release checks and disable the other optional connections.' }
     if ([IO.File]::ReadAllText($existing) -cne $original) { throw 'An existing user configuration was modified.' }
     if (Test-Path -LiteralPath (Join-Path $root 'blocked/config.json')) { throw 'Blocked destination was not rejected.' }
-    Write-Host 'PASS: privacy UI compiles in three languages; fresh opt-out is valid UTF-8 JSON; existing config is unchanged; write failure is reported'
+    Write-Host 'PASS: privacy UI compiles in three languages; fresh choices are valid UTF-8 JSON; existing config is unchanged; write failure is reported'
 } finally {
     $resolved = [IO.Path]::GetFullPath($root)
     $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())

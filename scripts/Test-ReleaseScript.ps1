@@ -133,7 +133,7 @@ anyhow = "1"
             isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'
             body = $productionSigningStatus; assets = $disabledUpdateAssets
         }) -ReleaseVersion '0.1.35'
-    } '*Automatic updates are disabled*'
+    } '*in-app updater is not configured*'
     Assert-Rejected 'rejects incomplete draft assets' {
         Assert-DraftReleaseReady -Release ([pscustomobject]@{
             isDraft = $true; tagName = 'v0.1.35'; url = 'https://example.invalid/draft'

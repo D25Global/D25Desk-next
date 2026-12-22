@@ -587,11 +587,11 @@ pub fn run() -> Result<()> {
 impl App {
     /// Aims the update timer at the next look: a day after the last one,
     /// which survives restarts, and never sooner than two minutes after the
-    /// dock starts. So the dock wakes for it once a day, not on a schedule.
+    /// dock starts.
     pub(super) fn schedule_update(&self) {
         // SAFETY: Timers on our own window; setting one again replaces it.
         unsafe {
-            if !self.config.check_updates || !self.config.auto_update {
+            if !self.config.check_updates {
                 let _ = KillTimer(Some(self.input), UPDATE_TIMER);
                 return;
             }
@@ -610,18 +610,17 @@ impl App {
         }
     }
 
-    /// Starts the background update: Settings without a window, which does
-    /// the network part and exits when there is nothing to install. The
-    /// dock itself never touches the network.
+    /// Starts the update check in Settings, which prompts before opening the
+    /// official release page. The dock itself never touches the network.
     pub(super) fn update_now(&mut self) {
         // SAFETY: Our own timer.
         unsafe {
             let _ = KillTimer(Some(self.input), UPDATE_TIMER);
         }
-        if !self.config.check_updates || !self.config.auto_update {
+        if !self.config.check_updates {
             return;
         }
-        // Installing restarts the dock: not in the middle of a game.
+        // Avoid interrupting a fullscreen app with an update prompt.
         if self.fullscreen {
             // SAFETY: Our own timer.
             unsafe { SetTimer(Some(self.input), UPDATE_TIMER, millis(UPDATE_RETRY), None) };

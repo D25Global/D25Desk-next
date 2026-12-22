@@ -1,15 +1,15 @@
 //! D25Desk settings: a separate process that exists only while its window is
 //! open. It edits the configuration file and tells the dock to reload it.
 //!
-//! With `--update` it opens no window: the dock starts it that way once a
-//! day, while the user is away, to install a newer version if there is one.
-//! It exits as soon as it knows there is none.
+//! With `--update` it checks the official published releases and asks before
+//! opening the download page. It never installs an update automatically.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod diagnostics;
 mod navigation;
 mod search;
+mod update;
 mod wallpapers;
 mod weather;
 mod weather_cities;
@@ -330,6 +330,12 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
 }
 
 fn main() {
+    if env::args().any(|arg| arg == "--update") {
+        if let Err(error) = update::check_and_prompt() {
+            d25desk_shell::log::line(&format!("update check: {error}"));
+        }
+        return;
+    }
     if let Err(error) = d25desk_config::migrate_legacy_folders() {
         d25desk_shell::log::line(&format!("migrate legacy data: {error}"));
         return;

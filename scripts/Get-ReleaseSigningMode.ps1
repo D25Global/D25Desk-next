@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('push', 'workflow_dispatch')][string]$EventName,
     [Parameter(Mandatory)][string]$Version,
     [string]$RefName = '',
+    [switch]$CreateRelease,
     [string]$Organization = '',
     [string]$Project = '',
     [string]$Policy = '',
@@ -17,17 +18,24 @@ if ($Version -cnotmatch '\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z') {
 if ($EventName -eq 'push' -and $RefName -cne "v$Version") {
     throw "Tag $RefName does not match the workspace version $Version"
 }
-if ($EventName -eq 'push' -and -not $Organization.Trim()) {
+$isRelease = $EventName -eq 'push' -or $CreateRelease
+if ($CreateRelease -and $EventName -ne 'workflow_dispatch') {
+    throw 'CreateRelease is only valid for a workflow_dispatch event.'
+}
+if ($CreateRelease -and $RefName -cne "v$Version") {
+    throw "Tag $RefName does not match the workspace version $Version"
+}
+if ($isRelease -and -not $Organization.Trim()) {
     return [pscustomobject]@{ Mode = 'Unsigned'; Policy = ''; Version = $Version }
 }
 if (-not $Organization.Trim() -or -not $Project.Trim() -or -not $TokenPresent) {
     throw 'Configure SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and the SIGNPATH_API_TOKEN secret before requesting signing.'
 }
-if ($EventName -eq 'workflow_dispatch') {
+if (-not $isRelease) {
     return [pscustomobject]@{ Mode = 'Test'; Policy = 'test-signing'; Version = $Version }
 }
 if ($Policy -cne 'release-signing') {
-    throw 'A public release requires SIGNPATH_SIGNING_POLICY_SLUG=release-signing. Use Actions > Release > Run workflow for isolated test-signing; it does not create a release.'
+    throw 'A release requires SIGNPATH_SIGNING_POLICY_SLUG=release-signing. Use Actions > Release > Run workflow with create_release disabled for isolated test-signing.'
 }
 if ($ProductionThumbprint -cnotmatch '\A[0-9A-Fa-f]{40}\z' -or
     $ProductionThumbprint -eq '3A93532146A10D3B1FA8DEAF4192AD4A232FFCAC') {

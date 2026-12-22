@@ -799,6 +799,7 @@ dependencies = [
  "d25desk-shell",
  "png",
  "reqwest",
+ "semver",
  "serde",
  "serde_json",
  "sha2",

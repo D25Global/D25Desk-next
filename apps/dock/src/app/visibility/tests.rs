@@ -254,7 +254,6 @@ fn native_settings_size_preview_applies_every_step_without_starting_other_servic
     app.config.show_trash = false;
     app.config.pin_explorer = false;
     app.config.check_updates = false;
-    app.config.auto_update = false;
     let started = Instant::now();
     for size in (24..=96).step_by(4).chain((24..96).step_by(4).rev()) {
         let next = Config {

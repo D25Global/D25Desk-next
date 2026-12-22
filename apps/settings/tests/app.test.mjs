@@ -33,7 +33,7 @@ const base = {
   showTrash: true, pinExplorer: true,
   showDownloads: true,
   showOtherWorkspaces: false,
-  menuBarIslandStyle: "notch", menuBarIslandDarkPopups: true, checkUpdates: false, appearance: "auto",
+  menuBarIslandStyle: "notch", menuBarIslandDarkPopups: true, checkUpdates: true, appearance: "auto",
   pinned: [], recent: [], shortcutsFolder: null,
   search: {
     enabled: true, hotkey: "Win+S", monitor: "mouse", keepQuery: true, closeOnBlur: true,
@@ -1346,6 +1346,18 @@ test("language uses one dropdown and changing it preserves other preferences", a
       view.fire(32); await settle();
     }
   }
+});
+
+test("update checks start enabled and can be disabled from Settings", async () => {
+  const view = fixture("system");
+  const toggle = [...elements(view.body())].find((node) =>
+    node.props.label === texts.en.checkUpdates && typeof node.props.onChange === "function"
+  );
+  assert.ok(toggle);
+  assert.equal(toggle.props.checked, true);
+  toggle.props.onChange(false);
+  view.fire(32); await settle();
+  assert.deepEqual(view.calls.at(-1), { checkUpdates: false });
 });
 
 test("search settings save the whole search group and leave the dock's alone", async () => {

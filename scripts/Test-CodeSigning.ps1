@@ -40,16 +40,26 @@ try {
     }
     $common = @{ Version = '0.1.17'; RefName = 'v0.1.17'; Organization = 'configured'; Project = 'D25Desk'; TokenPresent = $true }
     $lane = & $modeScript -EventName workflow_dispatch @common -Policy release-signing
-    if ($lane.Mode -ne 'Test' -or $lane.Policy -ne 'test-signing') { throw 'Manual runs must always be tests.' }
-    Write-Host 'PASS: manual run uses only test-signing, even with production configured'
+    if ($lane.Mode -ne 'Test' -or $lane.Policy -ne 'test-signing') { throw 'Manual runs without create_release must use test-signing.' }
+    Write-Host 'PASS: manual test run uses only test-signing, even with production configured'
+    $lane = & $modeScript -EventName workflow_dispatch -CreateRelease -Version 0.1.17 -RefName v0.1.17
+    if ($lane.Mode -ne 'Unsigned') { throw 'Unconfigured manual release dispatch must stay an unsigned draft.' }
+    Write-Host 'PASS: manual release dispatch without signing configuration uses the disclosed unsigned lane'
+    $lane = & $modeScript -EventName workflow_dispatch -CreateRelease @common `
+        -Policy release-signing -ProductionThumbprint $prodPin
+    if ($lane.Mode -ne 'Production') { throw 'Configured manual release dispatch must use the production lane.' }
+    Write-Host 'PASS: release dispatch on a version tag uses production signing when configured'
+    Assert-Rejected 'release dispatch from a branch' {
+        & $modeScript -EventName workflow_dispatch -CreateRelease -Version 0.1.17 -RefName main
+    } '*does not match*'
     $lane = & $modeScript -EventName push -Version 0.1.17 -RefName v0.1.17
     if ($lane.Mode -ne 'Unsigned') { throw 'Unsigned release compatibility lost.' }
     Write-Host 'PASS: absent organization preserves unsigned tag releases'
     $lane = & $modeScript -EventName push @common -Policy release-signing -ProductionThumbprint $prodPin
     if ($lane.Mode -ne 'Production') { throw 'Production lane missing.' }
     Write-Host 'PASS: configured production tag uses production lane'
-    Assert-Rejected 'test policy on public release' { & $modeScript -EventName push @common -Policy test-signing } '*public release requires*'
-    Assert-Rejected 'unknown policy on public release' { & $modeScript -EventName push @common -Policy typo } '*public release requires*'
+    Assert-Rejected 'test policy on public release' { & $modeScript -EventName push @common -Policy test-signing } '*A release requires*'
+    Assert-Rejected 'unknown policy on public release' { & $modeScript -EventName push @common -Policy typo } '*A release requires*'
     Assert-Rejected 'missing production pin' { & $modeScript -EventName push @common -Policy release-signing } '*production certificate thumbprint*'
     Assert-Rejected 'test certificate as production pin' { & $modeScript -EventName push @common -Policy release-signing -ProductionThumbprint $testPin } '*production certificate thumbprint*'
     Assert-Rejected 'test without configuration' { & $modeScript -EventName workflow_dispatch -Version 0.1.17 } '*Configure SIGNPATH*'

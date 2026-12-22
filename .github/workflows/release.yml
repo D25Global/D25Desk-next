@@ -1,13 +1,17 @@
 name: Release
 
-# Push a tag matching the workspace version (for example v0.1.0) to build the
-# signed installer and attach it to a draft release. Review the draft on GitHub
-# and publish it by hand: only published releases reach the website and WinGet.
+# Push a tag matching the workspace version (for example v0.1.0), or dispatch
+# a release build for a version tag, to create a draft for manual review.
 on:
   push:
     tags: ['v*']
-  # Manual runs exercise test-signing only, with no public release output.
   workflow_dispatch:
+    inputs:
+      create_release:
+        description: Build a release draft for this version tag instead of a test-signing build
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -16,7 +20,7 @@ jobs:
   check:
     permissions:
       contents: read
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/ci-checks.yml
 
   # The SBOM lists the packages a release is built from (#149): the Rust
   # crates in Cargo.lock and the settings app's pnpm-lock.yaml. Only those
@@ -86,10 +90,12 @@ jobs:
           SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
           SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT: ${{ vars.SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT }}
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          CREATE_RELEASE: ${{ inputs.create_release }}
         run: |
           $version = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).packages |
             Where-Object name -eq 'd25desk' | Select-Object -ExpandProperty version
           $lane = ./scripts/Get-ReleaseSigningMode.ps1 -EventName $env:GITHUB_EVENT_NAME `
+            -CreateRelease:($env:CREATE_RELEASE -eq 'true') `
             -Version $version -RefName $env:GITHUB_REF_NAME `
             -Organization $env:SIGNPATH_ORGANIZATION_ID -Project $env:SIGNPATH_PROJECT_SLUG `
             -Policy $env:SIGNPATH_SIGNING_POLICY_SLUG `

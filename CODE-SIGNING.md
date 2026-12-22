@@ -15,30 +15,35 @@ anything is built:
 
 | Trigger | Condition | Mode | Result |
 |---|---|---|---|
-| Tag push `vX.Y.Z` | SignPath is not configured | **Unsigned** | Builds a draft with an unsigned installer for manual download. The release clearly warns that Windows may show a SmartScreen warning. |
-| Tag push `vX.Y.Z` | SignPath is configured | **Production** | Uses the `release-signing` policy. The certificate thumbprint must match `SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT`. |
-| Actions > Release > *Run workflow* | SignPath is configured | **Test** | Uses the `test-signing` policy. This is an isolated build: it never creates a GitHub release. |
+| Version tag `vX.Y.Z` | SignPath is not configured | **Unsigned** | Builds a draft with an unsigned installer for manual review. The release clearly warns that Windows may show a SmartScreen warning. |
+| Version tag `vX.Y.Z` | SignPath is configured | **Production** | Uses the `release-signing` policy. The certificate thumbprint must match `SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT`. |
+| Actions > Release > *Run workflow*, `create_release` off | SignPath is configured | **Test** | Uses the `test-signing` policy. This isolated build never creates a GitHub release. |
+| Actions > Release > *Run workflow*, `create_release` on and a version tag selected | Valid version tag | **Unsigned** or **Production** | Creates a versioned draft using the corresponding release-signing mode. |
 
 The tag must match the workspace version in `Cargo.toml`, or the workflow
-stops.
+stops. Successful pushes to `main` run the checks, increment the patch version,
+and dispatch this release workflow for the resulting version tag.
 
 Publishing a draft requires the release notes to clearly disclose whether the
 installer has verified production Authenticode signatures or is unsigned.
 Publishing an unsigned draft requires the extra confirmation phrase
 `publish unsigned` in `scripts/New-Release.ps1 -Publish`.
 
-## Installer builds after code pushes
+## Draft releases after code pushes
 
-After a push to `main` passes CI, the `CI` workflow builds the Windows
-installer and uploads it as a downloadable Actions artifact named
-`D25Desk-<version>-<commit>`. Download it from the successful workflow run's
-**Artifacts** section. The artifact includes both the versioned installer and
-`D25Desk-Setup.exe`, and is retained for 90 days.
+After a push to `main` passes CI, the `CI` workflow increments the patch
+version, moves the bilingual `## [Unreleased]` notes into that version's
+changelog section, and adds the pushed commit subject and short SHA to the
+release notes. It commits the version metadata and tag to `main`, then
+dispatches the `Release` workflow to build the installer and create a draft
+GitHub Release.
 
-These per-push artifacts are unsigned test builds and are not GitHub Releases.
-For official, versioned downloads, continue to use the tag-based release
-process above; it retains the existing signing and manual unsigned-publish
-checks. This workflow builds only—it does not push or modify source code.
+The draft is not public until you review and publish it. Unsigned drafts retain
+the `publish unsigned` confirmation. The workflow needs `contents: write` and
+`actions: write` permissions and permission to push the version commit to
+`main`; branch protection may need to allow that. Since the workflow pushes a
+release-metadata commit to `main`, pull the updated branch before your next
+local push.
 
 ## Repository configuration
 
@@ -65,13 +70,14 @@ approved by hand in SignPath:
 Each request waits up to one hour for approval. Native crash symbols (`.pdb`)
 are kept as a separate 90-day artifact and are never published.
 
-Automatic update checks and installation are disabled. Releases contain the
-installer, stable download name and SBOM; users install updates manually by
-downloading and running a new installer. Until production code signing is
-configured, the installer is unsigned and Windows may show a SmartScreen
+When enabled in Settings, D25Desk checks GitHub once a day for the latest
+published release and prompts once for each newer version. Choosing Yes opens
+the official D25Desk-next Releases page; downloads and installation remain
+manual. Draft releases are not offered. The installer is unsigned until
+production code signing is configured, so Windows may show a SmartScreen
 warning. Users should download it only from the official D25Global release.
-Do not add an updater feed or signature until updater support and its signing
-configuration are deliberately reintroduced.
+Tauri updater artifacts and signatures remain disabled; the app never runs an
+update installer itself.
 
 The artifact configurations in `.signpath/` are copies. To change them, go to
 SignPath > Project > Artifact configurations > Edit, using the same slug.

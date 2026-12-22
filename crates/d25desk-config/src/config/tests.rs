@@ -413,7 +413,7 @@ fn sanitized_should_clamp_icon_size() {
 }
 
 #[test]
-fn sanitized_migrates_legacy_ids_and_disables_legacy_updates() {
+fn sanitized_migrates_legacy_ids_and_enables_update_checks_by_default() {
     let group = DockGroup {
         id: "muelle:group:one".into(),
         apps: vec!["muelle:browser-profile:chrome:Default".into()],
@@ -427,8 +427,8 @@ fn sanitized_migrates_legacy_ids_and_disables_legacy_updates() {
             "muelle:group:one".into(),
             "#abcdef".into(),
         )]),
-        check_updates: true,
-        auto_update: true,
+        version: 1,
+        check_updates: false,
         ..Config::default()
     }
     .sanitized();
@@ -448,8 +448,20 @@ fn sanitized_migrates_legacy_ids_and_disables_legacy_updates() {
         Some(vec!["d25desk:separator:two".into()])
     );
     assert!(config.icon_tile_colors.contains_key("d25desk:group:one"));
+    assert!(config.check_updates);
+    assert_eq!(config.version, 2);
+}
+
+#[test]
+fn current_config_preserves_the_update_check_opt_out() {
+    let config = Config {
+        version: CURRENT_VERSION,
+        check_updates: false,
+        ..Config::default()
+    }
+    .sanitized();
+
     assert!(!config.check_updates);
-    assert!(!config.auto_update);
 }
 
 #[test]
