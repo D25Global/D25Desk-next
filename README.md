@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="assets/brand/d25desk.png" alt="D25Desk logo" width="180">
+<!-- <img src="assets/brand/d25desk.png" alt="D25Desk logo" width="180"> -->
+<img width="1918" height="820" alt="image" src="https://github.com/user-attachments/assets/e21c1dd8-2400-4017-86e0-940ed476670e" />
+
 
   D25Desk replaces the Windows taskbar with a customizable dock and an optional
   macOS-style menu bar.
