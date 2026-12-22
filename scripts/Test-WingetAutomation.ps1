@@ -105,7 +105,7 @@ try {
     $state.fixture.prerelease = $true
     Assert-Rejected 'prerelease' { & $prepare -OutputRoot $root } 'Only published stable releases*'
     $state.fixture.prerelease = $false
-    $state.fixture.assets[0].browser_download_url = 'https://github.com/D25Global/D25Desk/releases/download/v0.1.16/D25Desk_0.1.16_x64-setup.exe'
+    $state.fixture.assets[0].browser_download_url = 'https://example.invalid/D25Desk_0.1.16_x64-setup.exe'
     Assert-Rejected 'unversioned or foreign installer URL' { & $prepare -OutputRoot $root } '*exactly one versioned installer*'
     $state.fixture.assets[0].browser_download_url = 'https://github.com/D25Global/D25Desk/releases/download/v0.1.16/D25Desk_0.1.16_x64-setup.exe'
     $state.fixture.assets[0].digest = 'sha256:BAD'
