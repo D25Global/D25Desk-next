@@ -746,7 +746,7 @@ checksum = "914a755b7c2d4af2bdcff7ce1739e2db9a1b81a9b07123d8015786ae03c0980d"
 
 [[package]]
 name = "d25desk"
-version = "0.1.45"
+version = "0.1.46"
 dependencies = [
  "anyhow",
  "chrono",
@@ -769,7 +769,7 @@ dependencies = [
 
 [[package]]
 name = "d25desk-config"
-version = "0.1.45"
+version = "0.1.46"
 dependencies = [
  "serde",
  "serde_json",
@@ -778,11 +778,11 @@ dependencies = [
 
 [[package]]
 name = "d25desk-core"
-version = "0.1.45"
+version = "0.1.46"
 
 [[package]]
 name = "d25desk-search"
-version = "0.1.45"
+version = "0.1.46"
 dependencies = [
  "d25desk-config",
  "d25desk-shell",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "d25desk-settings"
-version = "0.1.45"
+version = "0.1.46"
 dependencies = [
  "base64 0.23.1",
  "d25desk-config",
@@ -813,7 +813,7 @@ dependencies = [
 
 [[package]]
 name = "d25desk-shell"
-version = "0.1.45"
+version = "0.1.46"
 dependencies = [
  "d25desk-config",
  "serde",
@@ -825,7 +825,7 @@ dependencies = [
 
 [[package]]
 name = "d25desk-weather"
-version = "0.1.45"
+version = "0.1.46"
 dependencies = [
  "chrono",
  "chrono-tz",

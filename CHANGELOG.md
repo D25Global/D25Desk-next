@@ -12,6 +12,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+## [0.1.46]
+
+### English
+
+- Update README.md (commit `3b79944b3d79`).
+
+### Español
+
+- Compilación automática del commit `3b79944b3d79`: Update README.md.
 ## [0.1.45]
 
 ### English
