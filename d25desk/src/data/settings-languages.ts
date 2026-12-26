@@ -8,6 +8,9 @@ import bn from "../../../apps/settings/src/i18n/bn.json";
 import pt from "../../../apps/settings/src/i18n/pt.json";
 import ru from "../../../apps/settings/src/i18n/ru.json";
 import ko from "../../../apps/settings/src/i18n/ko.json";
+import fa from "../../../apps/settings/src/i18n/fa.json";
+import de from "../../../apps/settings/src/i18n/de.json";
+import ja from "../../../apps/settings/src/i18n/ja.json";
 import { site } from "./site";
 
 export const settingsLanguages = [
@@ -21,6 +24,9 @@ export const settingsLanguages = [
   { value: "pt", label: "Português" },
   { value: "ru", label: "Русский" },
   { value: "ko", label: "한국어" },
+  { value: "fa", label: "فارسی" },
+  { value: "de", label: "Deutsch" },
+  { value: "ja", label: "日本語" },
 ] as const;
 
 /** Only demo-specific text lives here; app labels come from the real catalogs. */
@@ -145,6 +151,24 @@ export const settingsText = {
     "D25Desk 설정",
     "D25Desk에서 시작, 다운로드 또는 휴지통을 우클릭해 독에서 제거할 수도 있습니다.",
     "미리 보기용 예시 값이며 장치 지원 여부는 다를 수 있습니다.",
+  ),
+  fa: preview(
+    fa,
+    "تنظیمات D25Desk",
+    "همچنین می‌توانید در D25Desk روی شروع، بارگیری‌ها یا سطل بازیافت راست‌کلیک کنید و «حذف از داک» را انتخاب کنید.",
+    "مقادیر نمایشی هستند؛ پشتیبانی به دستگاه بستگی دارد.",
+  ),
+  de: preview(
+    { ...en, ...de },
+    "D25Desk-Einstellungen",
+    "Sie können im D25Desk auch per Rechtsklick auf Start, Downloads oder Papierkorb die Option „Aus dem Dock entfernen“ wählen.",
+    "Nur Beispielwerte; die Geräteunterstützung kann variieren.",
+  ),
+  ja: preview(
+    { ...en, ...ja },
+    "D25Desk 設定",
+    "D25Desk でスタート、ダウンロード、またはごみ箱を右クリックし、「Dock から削除」を選ぶこともできます。",
+    "プレビュー用の値です。デバイスによって対応状況は異なります。",
   ),
 };
 

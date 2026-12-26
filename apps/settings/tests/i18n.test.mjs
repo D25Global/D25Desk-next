@@ -16,15 +16,22 @@ test("automatic language resolves supported Windows regional locales and falls b
     ["es-PE", "es"], ["en-GB", "en"], ["fr-CA", "fr"], ["zh-Hans-CN", "zh"],
     ["hi-IN", "hi"], ["ar-SA", "ar"], ["ar-EG", "ar"], ["bn-BD", "bn"], ["fa-IR", "fa"],
     ["bn-IN", "bn"], ["pt-BR", "pt"], ["pt-PT", "pt"], ["PT_br", "pt"],
-    ["de-DE", "en"], ["ru-RU", "ru"], ["ko-KR", "ko"], ["constructor", "en"], ["", "en"],
+    ["de-DE", "de"], ["ja-JP", "ja"], ["ru-RU", "ru"], ["ko-KR", "ko"], ["constructor", "en"], ["", "en"],
   ]) assert.equal(resolveLanguage("auto", tag), expected, tag);
 });
 
 test("an explicit language always wins over Windows without losing the choice", () => {
-  for (const language of ["en", "es", "fr", "zh", "hi", "ar", "bn", "pt", "ru", "ko", "fa"]) {
+  for (const language of ["en", "es", "fr", "zh", "hi", "ar", "bn", "pt", "ru", "ko", "fa", "de", "ja"]) {
     assert.equal(resolveLanguage(language, "de-DE"), language);
     assert.ok(textsFor(language).language);
   }
+});
+
+test("German and Japanese catalogs resolve without falling back for core Settings labels", () => {
+  assert.equal(textsFor("de").language, "Sprache");
+  assert.equal(textsFor("de").dock, "Dock");
+  assert.equal(textsFor("ja").language, "言語");
+  assert.equal(textsFor("ja").dock, "Dock");
 });
 
 test("every language offered in Settings is understood by the shared config and the Dock", () => {

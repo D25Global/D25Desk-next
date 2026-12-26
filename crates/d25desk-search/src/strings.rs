@@ -7,11 +7,13 @@ use d25desk_shell::system::{UiLanguage, ui_language};
 
 mod ar;
 mod bn;
+mod de;
 mod en;
 mod es;
 mod fa;
 mod fr;
 mod hi;
+mod ja;
 mod ko;
 mod pt;
 mod ru;
@@ -147,6 +149,8 @@ pub fn for_language(language: Language) -> &'static Strings {
         Language::Ru => UiLanguage::Russian,
         Language::Ko => UiLanguage::Korean,
         Language::Fa => UiLanguage::Persian,
+        Language::De => UiLanguage::German,
+        Language::Ja => UiLanguage::Japanese,
     };
     catalog(chosen)
 }
@@ -164,6 +168,8 @@ fn catalog(language: UiLanguage) -> &'static Strings {
         UiLanguage::Russian => &ru::STRINGS,
         UiLanguage::Korean => &ko::STRINGS,
         UiLanguage::Persian => &fa::STRINGS,
+        UiLanguage::German => &de::STRINGS,
+        UiLanguage::Japanese => &ja::STRINGS,
     }
 }
 
@@ -173,8 +179,8 @@ mod tests {
 
     #[test]
     fn every_language_is_complete_and_keeps_its_placeholders() {
-        use Language::{Ar, Bn, En, Es, Fa, Fr, Hi, Ko, Pt, Ru, Zh};
-        for language in [En, Es, Fr, Zh, Hi, Ar, Bn, Pt, Ru, Ko, Fa] {
+        use Language::{Ar, Bn, De, En, Es, Fa, Fr, Hi, Ja, Ko, Pt, Ru, Zh};
+        for language in [En, Es, Fr, Zh, Hi, Ar, Bn, Pt, Ru, Ko, Fa, De, Ja] {
             let s = for_language(language);
             for (text, placeholders) in [
                 (s.search_for, &["{text}"][..]),

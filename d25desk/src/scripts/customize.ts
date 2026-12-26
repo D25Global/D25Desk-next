@@ -249,7 +249,7 @@ export function initCustomize(root: HTMLElement) {
     scene.lang = resolved;
     // Mirror Settings, while the physical desktop preview keeps its coordinates.
     const settings = scene.querySelector<HTMLElement>(".settings");
-    if (settings) settings.dir = resolved === "ar" ? "rtl" : "ltr";
+    if (settings) settings.dir = resolved === "ar" || resolved === "fa" ? "rtl" : "ltr";
     scene.querySelectorAll<HTMLElement>("[data-t]").forEach((node) => {
       const text = strings[node.dataset.t ?? ""];
       if (text) node.textContent = text;

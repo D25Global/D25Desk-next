@@ -25,6 +25,8 @@ pub fn text(language: Language) -> &'static Text {
         Language::Bn => &BN,
         Language::Ko => &KO,
         Language::Fa => &FA,
+        Language::De => &DE,
+        Language::Ja => &JA,
         _ => &EN,
     }
 }
@@ -51,6 +53,54 @@ const EN: Text = Text {
     stale: "Earlier data",
     settings: "Location and weather…",
     disable: "Turn off weather",
+};
+const DE: Text = Text {
+    conditions: [
+        "Klar",
+        "Teilweise bewölkt",
+        "Bedeckt",
+        "Nebel",
+        "Nieselregen",
+        "Regen",
+        "Gefrierender Regen",
+        "Schnee",
+        "Schauer",
+        "Gewitter",
+        "Wetter nicht verfügbar",
+    ],
+    title: "Wetter",
+    loading: "Wetter wird abgerufen…",
+    location_needed: "Standort auswählen",
+    unavailable: "Wetter nicht verfügbar",
+    current_location: "Aktueller Standort",
+    saved_location: "Gespeicherter Standort",
+    stale: "Ältere Daten",
+    settings: "Standort und Wetter…",
+    disable: "Wetter ausschalten",
+};
+const JA: Text = Text {
+    conditions: [
+        "晴れ",
+        "晴れ時々曇り",
+        "曇り",
+        "霧",
+        "霧雨",
+        "雨",
+        "凍雨",
+        "雪",
+        "にわか雨",
+        "雷雨",
+        "天気情報を取得できません",
+    ],
+    title: "天気",
+    loading: "天気を取得しています…",
+    location_needed: "位置情報を選択",
+    unavailable: "天気情報を取得できません",
+    current_location: "現在地",
+    saved_location: "保存した位置情報",
+    stale: "以前のデータ",
+    settings: "位置情報と天気…",
+    disable: "天気をオフにする",
 };
 const KO: Text = Text {
     conditions: [

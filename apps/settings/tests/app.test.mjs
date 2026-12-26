@@ -22,8 +22,12 @@ for (const file of readdirSync(source).filter((name) => /\.tsx?$/.test(name))) {
   });
   compiled.set(filename, runInThisContext(`(function(require,module,exports){${code}\n})`, { filename }));
 }
-const texts = Object.fromEntries(["en", "es", "fr", "zh", "hi", "ar", "bn", "pt", "ru", "ko", "fa"].map((language) => [
-  language, JSON.parse(readFileSync(path.join(source, "i18n", `${language}.json`), "utf8")),
+const english = JSON.parse(readFileSync(path.join(source, "i18n", "en.json"), "utf8"));
+const texts = Object.fromEntries(["en", "es", "fr", "zh", "hi", "ar", "bn", "pt", "ru", "ko", "fa", "de", "ja"].map((language) => [
+  language,
+  language === "en"
+    ? english
+    : { ...english, ...JSON.parse(readFileSync(path.join(source, "i18n", `${language}.json`), "utf8")) },
 ]));
 const base = {
   language: "en", menuBar: true, smartHide: false,

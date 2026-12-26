@@ -105,6 +105,8 @@ fn prompt_texts(language: Language, version: &str) -> Result<(String, String), S
         Language::Ru => "ru".to_owned(),
         Language::Ko => "ko".to_owned(),
         Language::Fa => "fa".to_owned(),
+        Language::De => "de".to_owned(),
+        Language::Ja => "ja".to_owned(),
         Language::Auto => {
             let system = d25desk_shell::system::user_locale().unwrap_or_default();
             let primary = system
@@ -113,9 +115,8 @@ fn prompt_texts(language: Language, version: &str) -> Result<(String, String), S
                 .unwrap_or("")
                 .to_ascii_lowercase();
             match primary.as_str() {
-                "es" | "en" | "fr" | "zh" | "hi" | "ar" | "bn" | "pt" | "ru" | "ko" | "fa" => {
-                    primary
-                }
+                "es" | "en" | "fr" | "zh" | "hi" | "ar" | "bn" | "pt" | "ru" | "ko" | "fa"
+                | "de" | "ja" => primary,
                 _ => "en".to_owned(),
             }
         }
@@ -131,6 +132,8 @@ fn prompt_texts(language: Language, version: &str) -> Result<(String, String), S
         "ru" => include_str!("../../src/i18n/ru.json"),
         "ko" => include_str!("../../src/i18n/ko.json"),
         "fa" => include_str!("../../src/i18n/fa.json"),
+        "de" => include_str!("../../src/i18n/de.json"),
+        "ja" => include_str!("../../src/i18n/ja.json"),
         _ => include_str!("../../src/i18n/en.json"),
     };
     let dictionary: serde_json::Value =
@@ -179,6 +182,8 @@ mod tests {
             Language::Ru,
             Language::Ko,
             Language::Fa,
+            Language::De,
+            Language::Ja,
         ] {
             let prompt = prompt_texts(language, "v0.1.45").map(|(title, message)| {
                 !title.is_empty() && message.contains("v0.1.45") && !message.contains("{version}")

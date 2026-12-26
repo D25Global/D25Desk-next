@@ -367,7 +367,7 @@ fn load_should_read_french() {
 fn load_should_read_an_unknown_language_as_auto() {
     let path = scratch("unknown-language");
     save(&path, &Config::default()).ok();
-    fs::write(&path, r#"{"language":"de","iconSize":56}"#).ok();
+    fs::write(&path, r#"{"language":"zz","iconSize":56}"#).ok();
     let config = load(&path).ok().flatten();
     assert_eq!(
         config.map(|config| (config.language, config.icon_size)),

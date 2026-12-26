@@ -113,6 +113,26 @@ pub fn text(language: Language) -> Text {
             "باران",
             "آفلاین",
         ],
+        Language::De => [
+            "Nächste Stunden",
+            "Nächste Tage",
+            "Heute",
+            "Jetzt",
+            "Gefühlt",
+            "Wind",
+            "Regen",
+            "Offline",
+        ],
+        Language::Ja => [
+            "今後の時間",
+            "今後の日",
+            "今日",
+            "現在",
+            "体感",
+            "風",
+            "雨",
+            "オフライン",
+        ],
         _ => [
             "Next hours",
             "Next days",
@@ -135,6 +155,8 @@ pub fn text(language: Language) -> Text {
         Language::Bn => "প্রতি ঘণ্টা",
         Language::Ko => "시간별",
         Language::Fa => "ساعتی",
+        Language::De => "Stündlich",
+        Language::Ja => "時間ごと",
         _ => "Hourly",
     };
     Text {

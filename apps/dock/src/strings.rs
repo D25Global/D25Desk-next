@@ -9,11 +9,13 @@ use d25desk_shell::system::{UiLanguage, ui_language};
 
 mod ar;
 mod bn;
+mod de;
 mod en;
 mod es;
 mod fa;
 mod fr;
 mod hi;
+mod ja;
 mod ko;
 mod pt;
 mod ru;
@@ -141,6 +143,8 @@ pub fn set_language(language: Language) {
         Language::Ru => UiLanguage::Russian,
         Language::Ko => UiLanguage::Korean,
         Language::Fa => UiLanguage::Persian,
+        Language::De => UiLanguage::German,
+        Language::Ja => UiLanguage::Japanese,
     };
     let stored = match chosen {
         UiLanguage::Spanish => 1,
@@ -154,6 +158,8 @@ pub fn set_language(language: Language) {
         UiLanguage::Russian => 9,
         UiLanguage::Korean => 10,
         UiLanguage::Persian => 11,
+        UiLanguage::German => 12,
+        UiLanguage::Japanese => 13,
     };
     LANGUAGE.store(stored, Ordering::Relaxed);
 }
@@ -180,6 +186,8 @@ pub fn text() -> &'static Strings {
         9 => &ru::TEXT,
         10 => &ko::TEXT,
         11 => &fa::TEXT,
+        12 => &de::TEXT,
+        13 => &ja::TEXT,
         _ => &en::TEXT,
     }
 }
@@ -198,6 +206,8 @@ pub fn language() -> Language {
         9 => Language::Ru,
         10 => Language::Ko,
         11 => Language::Fa,
+        12 => Language::De,
+        13 => Language::Ja,
         _ => Language::En,
     }
 }

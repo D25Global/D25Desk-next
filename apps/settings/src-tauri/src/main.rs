@@ -201,7 +201,8 @@ async fn set_autostart(enabled: bool) -> Result<(), String> {
 #[tauri::command]
 async fn open_repository() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        launcher::open("https://github.com/D25Global/D25Desk").map_err(|error| error.to_string())
+        launcher::open("https://github.com/D25Global/D25Desk-next")
+            .map_err(|error| error.to_string())
     })
     .await
     .map_err(|error| error.to_string())?
