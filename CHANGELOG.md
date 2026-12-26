@@ -12,6 +12,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+## [0.1.48]
+
+### English
+
+- Merge branch 'main' of https://github.com/D25Global/D25Desk-next (commit `95844a92c7af`).
+
+### Español
+
+- Compilación automática del commit `95844a92c7af`: Merge branch 'main' of https://github.com/D25Global/D25Desk-next.
 ## [0.1.47]
 
 ### English
