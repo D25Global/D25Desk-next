@@ -12,6 +12,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+## [0.1.50]
+
+### English
+
+- Merge pull request #7 from D25Global/Production (commit `505f73402c71`).
+
+### Español
+
+- Compilación automática del commit `505f73402c71`: Merge pull request #7 from D25Global/Production.
 ## [0.1.49]
 
 ### English
