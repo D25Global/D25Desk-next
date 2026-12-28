@@ -12,6 +12,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+## [0.1.49]
+
+### English
+
+- release v0.1.48 (commit `b5e3e8037abe`).
+
+### Español
+
+- Compilación automática del commit `b5e3e8037abe`: release v0.1.48.
 ## [0.1.48]
 
 ### English
