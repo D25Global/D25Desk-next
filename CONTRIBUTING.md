@@ -61,3 +61,16 @@ wording checks, not a full application rebuild.
 For website changes, also run `pnpm --dir d25desk install --frozen-lockfile` and
 `pnpm --dir d25desk build`. Update the changelog for user-visible app changes.
 For installer or release changes, run the relevant PowerShell checks listed in CI.
+
+## Stage builds
+
+Promote desktop changes through pull requests in this order:
+`Development` → `UAT` → `Production` → `main`. A push to any of these branches
+builds a Windows installer in the **Desktop stage build** GitHub Actions workflow.
+Download the installer from that run's **Artifacts** section; the artifact name
+includes the branch and commit. These unsigned test installers are retained for
+14 days. Use the existing Release workflow for official releases.
+
+Every update to `main` also runs the automatic release workflow, which creates a
+version commit on `main`. Merge that commit back through the stage branches before
+the next promotion so their version files do not drift.
