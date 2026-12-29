@@ -36,7 +36,16 @@ moments and celebrations, helping the workspace feel more personal.
 
 <!-- <img src="muelle/public/og-image.png" alt="D25Desk desktop dock preview" width="100%"> -->
 <!-- <img width="1920" height="1080" alt="{46E7A76D-BA1D-423B-911B-C924D008CE26}" src="https://github.com/user-attachments/assets/40e67bc9-6050-447d-993c-c0a9cae4071b" /> -->
-<img width="1920" height="1080" alt="{B262BA31-9AA4-424E-A9DA-CEAB570B2192}" src="https://github.com/user-attachments/assets/3a983f20-9ebe-4d11-b933-3cfa93306d5f" />
+
+<img width="1672" height="941" alt="Desktop Upgrade_ Taskbar to Glass Dock" src="https://github.com/user-attachments/assets/399564c1-315b-49e3-83d0-2455a27182eb" />
+
+<img width="1920" height="705" alt="{D695C282-9E89-47D0-8ED4-376976C1135D}" src="https://github.com/user-attachments/assets/86de28ff-3f66-4e63-8e95-60503cb61112" />
+<img width="1920" height="1080" alt="{32149ACE-BC4F-4117-9389-FD0E05CB0608}" src="https://github.com/user-attachments/assets/c8a19517-82d9-4d33-8fb2-21a03b6da2c9" />
+<img width="1920" height="1080" alt="{EC455C5E-2ED4-4E86-BE4C-482BC6CECA89}" src="https://github.com/user-attachments/assets/50184d13-7d23-44d8-a825-78ed7e69f695" />
+
+
+
+<!-- <img width="1920" height="1080" alt="{B262BA31-9AA4-424E-A9DA-CEAB570B2192}" src="https://github.com/user-attachments/assets/3a983f20-9ebe-4d11-b933-3cfa93306d5f" /> -->
 
 
 
