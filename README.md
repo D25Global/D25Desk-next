@@ -1,7 +1,9 @@
 <div align="center">
 
 <!-- <img src="assets/brand/d25desk.png" alt="D25Desk logo" width="180"> -->
-<img width="1918" height="820" alt="image" src="https://github.com/user-attachments/assets/e21c1dd8-2400-4017-86e0-940ed476670e" />
+<!-- <img width="1918" height="820" alt="image" src="https://github.com/user-attachments/assets/e21c1dd8-2400-4017-86e0-940ed476670e" /> -->
+<img width="1892" height="229" alt="{B62C826C-B705-4548-9913-A93FFDBA988A}" src="https://github.com/user-attachments/assets/1af794ce-5e35-43fc-ad7e-9f385db77fb1" />
+
 
 
   D25Desk replaces the Windows taskbar with a customizable dock and an optional
@@ -11,7 +13,7 @@
 
 D25Desk brings a polished macOS-inspired dock experience to Windows 10 and
 Windows 11, with live app previews, a flexible menu bar, smart search and a
-friendly personalized OZI mascot.
+friendly personalised OZI mascot.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0067c0?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/D25Global/D25Desk-next/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
