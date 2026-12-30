@@ -10,9 +10,17 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+### Español
+
+## [0.1.51]
+
+### English
+
 - Added complete repository documentation for security, privacy, troubleshooting,
   attribution and contribution workflows.
 - Added a downloadable D25Desk documentation bundle page to the product website.
+
+- Merge pull request #8 from D25Global/docs/issue-4-complete (commit `6c876a25d335`).
 
 ### Español
 
@@ -20,6 +28,7 @@ copia la sección de la versión que se publica a la release de GitHub.
   solución de problemas, atribuciones y flujo de contribuciones.
 - Se añadió una página descargable de documentación de D25Desk al sitio web.
 
+- Compilación automática del commit `6c876a25d335`: Merge pull request #8 from D25Global/docs/issue-4-complete.
 ## [0.1.50]
 
 ### English
