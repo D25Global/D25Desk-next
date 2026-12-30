@@ -189,14 +189,22 @@ project. Its network features are optional:
   `ZHIPU_API_KEY`, then sends it to Z.ai's quota service. Turn usage queries
   off in Settings → Menu bar → *Show AI provider usage*.
 
-For the full privacy policy, see [CONTRIBUTING.md](CONTRIBUTING.md) or the
-Privacy section in the D25Desk website.
+For the full policy, see [PRIVACY.md](PRIVACY.md) or
+[www.d25.live/privacy](https://www.d25.live/privacy).
+
+## Documentation
+
+- [Security policy](SECURITY.md)
+- [Privacy policy](PRIVACY.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [FAQ and troubleshooting](FAQ.md)
+- [Changelog](CHANGELOG.md)
+- [License](LICENSE)
+- [License and third-party attributions](ATTRIBUTIONS.md)
+- [Code-signing and release guide](CODE-SIGNING.md)
+- [Download this documentation](https://www.d25.live/D25Desk-Documentation.md)
 
 ## License
 
-Search happens on your PC: what you type is not sent anywhere, and a web search
-opens your browser only when you choose that result. What you open from it is
-remembered in `%APPDATA%\D25Desk\search-history.tsv` to rank it higher; turn that
-off, or clear it, in Settings → Search.
-
-Details: [www.d25.live/privacy](https://www.d25.live/privacy).
+D25Desk is released under the [MIT License](LICENSE). Third-party
+dependencies and asset sources are listed in [ATTRIBUTIONS.md](ATTRIBUTIONS.md).

@@ -36,9 +36,11 @@ export const footerGroups = [
       { label: "License", href: `${site.repository}/blob/main/LICENSE`, external: true },
       { label: "Changelog", href: "/changelog", external: false },
       { label: "About", href: "/about", external: false },
-      { label: "Contribute", href: site.issues, external: true },
+      { label: "Contribute", href: `${site.repository}/blob/main/CONTRIBUTING.md`, external: true },
       { label: "Code signing policy", href: "/code-signing-policy", external: false },
       { label: "Privacy", href: "/privacy", external: false },
+      { label: "Security", href: `${site.repository}/blob/main/SECURITY.md`, external: true },
+      { label: "Download docs", href: "/D25Desk-Documentation.md", external: false },
     ],
   },
 ] as const;

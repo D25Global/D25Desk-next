@@ -7,7 +7,7 @@ Keep D25Desk lightweight, responsive, and respectful of the user's Windows setti
 Search existing issues and PRs. For a new feature or a large architectural change,
 discuss the problem in an issue first. Keep each PR focused on one problem and
 follow the existing architecture; avoid unrelated refactoring or new dependencies
-without a clear benefit. See the [README](README.md#try-it-on-windows) for setup.
+without a clear benefit. See the [README](README.md#try-it-from-source) for setup.
 
 ## Explain your contribution
 

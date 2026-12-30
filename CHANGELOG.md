@@ -10,7 +10,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Added complete repository documentation for security, privacy, troubleshooting,
+  attribution and contribution workflows.
+- Added a downloadable D25Desk documentation bundle page to the product website.
+
 ### Español
+
+- Se añadió documentación completa del repositorio sobre seguridad, privacidad,
+  solución de problemas, atribuciones y flujo de contribuciones.
+- Se añadió una página descargable de documentación de D25Desk al sitio web.
 
 ## [0.1.50]
 
