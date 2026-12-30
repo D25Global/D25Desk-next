@@ -37,6 +37,10 @@ const hasSeed = (await getBuildDownloadCount()) !== null;
         <DownloadCount />
         <Icon name="arrow-right" size={18} />
       </Button>
+      <a class="get-link" href="/D25Desk-Documentation.md" download>
+        Download documentation
+        <Icon name="download" size={14} />
+      </a>
       <a class="get-link" href={site.releases} target="_blank" rel="noopener noreferrer">
         {download.releases}
         <Icon name="arrow-up-right" size={14} />
